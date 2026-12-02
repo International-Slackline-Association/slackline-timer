@@ -439,7 +439,7 @@ export const SpeedlineControlPage = () => {
   );
 
   /**
-   * Mark a lane DNF (ADR 0028 amendment). A fall ends that lane's race, so the
+   * Mark a lane DNF (ADR 0028). A fall ends that lane's race, so the
    * press freezes its clock as well as recording the result — one press for one
    * event, whether or not the operator already stopped the lane.
    *

@@ -150,7 +150,7 @@ shares one plate treatment across VS frames, ranking plates, and bracket boxes: 
 baseline, don't hard-pin). The big VS/winner lower-third portrait frame is the one
 exception: it needs a heavier edge to read at venue distance and carries its own
 **10px** `PANEL_EDGE` in `Stream/Competitor.tsx`, decoupled from the shared token
-(ADR 0029 amendment). See §7.
+(ADR 0029 §1). See §7.
 
 **Two-tier colour language (NOT all text white).** The overlay text colour is _not_
 the white that compositing the transparent source art on black makes it look — the

@@ -494,7 +494,7 @@ describe('Lambdas', () => {
 });
 
 describe('WebSocket relay', () => {
-  // WS authorizers have no result TTL (ADR 0022 status note); the identity
+  // WS authorizers have no result TTL (ADR 0022 §1); the identity
   // sources make API Gateway 401 a $connect missing either param before the
   // authorizer Lambda runs.
   it('requires BOTH query params as identity sources (401 before the Lambda)', () => {

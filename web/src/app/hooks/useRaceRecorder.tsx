@@ -863,7 +863,7 @@ export const useRaceRecorder = (compId: string) => {
    * athlete finished then is disqualified/falls), see ADR 0028.
    *
    * That correction EDITS the attempt's one row rather than adding a second
-   * (0028's amendment): a lane holding a save is PUT to the sentinel through
+   * (ADR 0028): a lane holding a save is PUT to the sentinel through
    * the same path a hand-timer correction uses, so rankings read the DNF
    * instead of the real time that outranks it and the quali attempt count stays
    * at the one attempt actually run. The lane result is set before the PUT
