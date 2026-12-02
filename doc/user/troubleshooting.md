@@ -7,8 +7,7 @@ order: 6
 
 # Troubleshooting
 
-Ordered roughly by how often they happen at an event. The rule underneath all of
-them: **timing keeps working even when saving does not.** A failed save never
+**Timing keeps working even when saving does not.** A failed save never
 disturbs a running clock, and can always be fixed afterwards on the Times or
 Scores page.
 
@@ -40,12 +39,11 @@ you had chosen, and the line **recovered this panel's last run** in the header.
 This works even when the console cannot reach the server: the header reads
 **Not connected**, and a few seconds after the reload the run comes back all
 the same. Once the link comes up, a second operator's board (if any) still
-wins over this copy. So a reload during a run is survivable — the browser
-still warns you before it throws a live run away, and the recovery is this
-computer's own memory, so it only works in the same browser you were running
-on.
+wins over this copy. The browser still warns you before a reload during a live
+run, and the copy lives in this browser only — recovery works only in the same
+browser you were running on.
 
-If the console shows **The control panel stopped**, it hit an internal error.
+If the console shows **The control panel stopped**, it hit an error.
 Press **Reload panel**: the board comes back the same way as after a reload,
 with the run restored from a second board or from this computer's copy.
 
@@ -129,11 +127,10 @@ organiser to add you as a manager — see
 
 ## An overlay is blank or stuck
 
-**Blank is often correct.** Overlays deliberately show nothing when there is
-nothing to show, so they composite away between matches instead of leaving an
-empty box on air. An overlay that hits an internal error goes blank the same
-way and retries by itself: first after a couple of seconds, then at most every
-half minute.
+**Blank is often correct.** Overlays show nothing when there is nothing to show,
+so they composite away between matches instead of leaving an empty box on air.
+An overlay that hits an error goes blank the same way and retries by itself:
+first after a couple of seconds, then at most every half minute.
 
 Check, in order:
 
@@ -156,8 +153,8 @@ A time recorded against the wrong name is re-filed, not deleted:
   value does not change. Leave it alone if you were only looking ahead to the
   next athlete.
 - **Before the start** — athletes on the wrong lanes? Press **Swap** to
-  exchange them. Swapping is locked while a run is live, because the clocks are
-  fixed to the lanes; the line under the button says so while it is.
+  exchange them. Swapping is locked while a run is live; the line under the
+  button says so.
 - **To run it again** — **Void run** deletes what that run recorded, so you can
   redo it. For anything older, edit it on the **Times** page.
 
@@ -171,7 +168,7 @@ wrong name is re-filed, not deleted:
   **SAVED 26.00 · Jane Doe** — and a **Move score to …** button appears beside
   it. Press it and the same numbers move to the athlete now on the panel, which
   comes back locked on them; in a Battle the winner is re-derived from where the
-  scores then stand. Leave it alone if you simply moved on to the next athlete.
+  scores then stand. Leave it alone if you moved on to the next athlete.
 - **Later** — edit or delete the row on the **Scores** page. The panel's own
   **Scores page** link opens it already filtered to the round and athlete it
   came from.
@@ -197,10 +194,9 @@ page, or re-run the advance step once the source results are right.
 
 ## Two operators are fighting over the board
 
-That is a supported setup, not a fault — both boards mirror each other on
-purpose, so one can take over if the other's laptop dies. Just agree who is
-driving; whoever presses the button is the one whose action is recorded. What
-each board shares and keeps to itself:
+Both boards mirror each other, so one can take over if the other's laptop dies.
+Agree who is driving; whoever presses the button is the one whose action is
+recorded. What each board shares and keeps to itself:
 [Speed](./speedline-timing.md#two-panels-on-one-board),
 [Freestyle](./freestyle-judging.md#two-panels-on-one-board).
 

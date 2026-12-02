@@ -12,18 +12,18 @@ API (the relay — authorizer / connection / message Lambdas) and an API Gateway
 rankings), both over DynamoDB, plus an S3 + CloudFront photo pipeline.
 
 Locally, two harnesses run **that exact Lambda code** in-process against a
-LocalStack container (DynamoDB + S3 on `:4566`) — there is no separate
-reimplementation, so there is nothing to drift from prod (ADR 0023):
+LocalStack container (DynamoDB + S3 on `:4566`) — no reimplementation, so no
+drift from prod (ADR 0023):
 
 - the **WebSocket relay** on `ws://127.0.0.1:3001` — a small `ws` harness
   (`server/scripts/localWsHarness.mjs`) that runs the real `authorizer` /
   `connectionHandler` / `messageHandler` (esbuild-bundled) and replicates the
   `$connect`/`$disconnect`/`$default` routing + the `:3001` management API. CDK
   has no local WebSocket emulator, and LocalStack WS needs the Pro license (ADR
-  0023, phase 2), so the harness fills that gap.
+  0023, phase 2).
 - the **HTTP data API** on `http://127.0.0.1:3002` —
   `server/scripts/localHttpHarness.mjs`, a `node:http` server that runs the same
-  data-plane handlers in-process. See below.
+  data-plane handlers in-process (below).
 
 The web app gets a matching escape hatch: with `VITE_APP_LOCAL_DEV=true` it
 skips the Hosted-UI sign-in / `timeradmin`-group gate and sends a `local-dev`
@@ -35,16 +35,14 @@ event read tokens still resolve to read-only). `VITE_APP_WS_URL` /
 > some browsers resolve `localhost` to IPv6 `::1`, which it isn't listening on
 > (→ "CORS request did not succeed").
 
-> Photos work locally against **LocalStack S3**, not real AWS — see
-> [Photos](#photos-localstack-s3) below. The one divergence from prod: reads
-> serve the **direct, unsigned** object URL (CloudFront signing has no local
-> analogue; the bucket is public-read). Decision of record: `decisions.md` 0023 §2.
+> Photos work locally against **LocalStack S3**, with **direct, unsigned** read
+> URLs — see [Photos](#photos-localstack-s3) below.
 
 ## Quick start
 
 Prerequisites: **Docker Desktop running** (the data plane needs the LocalStack
-container — DynamoDB + S3). No SAM CLI, no CDK CLI, and no AWS account are needed
-for local dev: the relay + data-plane handlers run in-process via the harnesses,
+container — DynamoDB + S3). No CDK CLI and no AWS account are needed for local
+dev: the relay + data-plane handlers run in-process via the harnesses,
 so a headless agent/CI boots the full stack with just Docker.
 
 ```bash
@@ -100,15 +98,13 @@ truth: `server/scripts/offlineEnv.mjs`, shared by both harnesses). CDK resolves
 called** — `dev:api` provides the values instead. With `IS_OFFLINE` set, the
 DynamoDB/S3 clients point at LocalStack (`core/aws/clients.ts`), the authorizers
 accept the `local-dev` dummy, and the WS harness + the messageHandler fan-out
-post to `:3001` so `db_update` push and the timer relay work locally. Both
-harnesses bundle the real handlers with esbuild, so there is no drift from the
-deployed code.
+post to `:3001` so `db_update` push and the timer relay work locally.
 
 ### HTTP API: the in-process harness
 
-CDK has no local emulator (there is no `cdk local`), and running the stack inside
-LocalStack needs the Pro license (ADR 0023, phase 2), so the HTTP data plane runs
-via `server/scripts/localHttpHarness.mjs` — a `node:http` server on `:3002` that
+CDK has no local emulator, and running the stack inside LocalStack needs the Pro
+license (ADR 0023, phase 2), so the HTTP data plane runs via
+`server/scripts/localHttpHarness.mjs` — a `node:http` server on `:3002` that
 runs the **real** esbuild-bundled handlers in-process. Per request it matches
 method + path to the `routeKey` the handlers dispatch on (one entry per
 `src/functions/*` route, mirroring the CDK HTTP routes in
@@ -116,9 +112,9 @@ method + path to the `routeKey` the handlers dispatch on (one entry per
 `APIGatewayProxyEventV2` whose authorizer context comes from running the real
 `httpAuthorizer` on the request's `Authorization` header. A request without one
 is a `401`, as in prod — scripts and `curl` send the `local-dev` dummy
-(`-H 'Authorization: Bearer local-dev'`). Same drift posture as the WS harness:
-one route table to keep in sync, guarded by a `GET /competitions → 200` boot
-smoke in `test/integration/localHttpHarness.int.test.ts`.
+(`-H 'Authorization: Bearer local-dev'`). The route table is the one thing to
+keep in sync with the stack, guarded by a `GET /competitions → 200` boot smoke
+in `test/integration/localHttpHarness.int.test.ts`.
 
 ### Network lockdown: loopback, Host and Origin
 
@@ -179,7 +175,7 @@ link on `/admin/overlays`, and open the `/stream/*` URL — it live-refreshes on
 writes (the write Lambdas broadcast `db_update` through the relay).
 
 Tables + photos live in the LocalStack container; `npm run db:down` stops it and
-`db:up` restarts it. **Note:** LocalStack community does not persist across a full
+`db:up` restarts it. LocalStack community does not persist across a full
 container recreate, so `db:init` (idempotent) re-provisions the tables + bucket on
 each fresh start — `npm run dev` runs it for you. (`docker compose -f
 docker/docker-compose.yml down -v` also drops the volume.)
@@ -199,14 +195,13 @@ The one divergence from prod is the **read URL**: CloudFront signing is an edge
 operation over a private origin with no local analogue, so offline
 `photoUrlSignerFromEnv` (`core/photoUrl.ts`) emits the **direct, unsigned** object
 URL `http://127.0.0.1:4566/<bucket>/<key>` instead of a signed CloudFront URL.
-Prod stays OAC + trusted-key-group signed, unchanged. Decision of record:
-`decisions.md` 0023 §2.
+Prod stays OAC + trusted-key-group signed (`decisions.md` 0023 §2).
 
 `npm run db:seed` gives **every** demo athlete a photo: a generated identicon
 drawn from the name (`server/scripts/lib/avatar.mjs`), so the profile-card
 overlays come up fully populated offline with no real person's likeness in the
-repo. No real portrait fixtures ship with this repository, and there is no
-`seedPhotos.mjs` step — the identicons are the only offline photo source.
+repo. No portrait fixtures ship with the repo; the identicons are the only
+offline photo source.
 
 **Seed datasets (`resources/seed/`).** The repo-root `resources/` directory is
 **operational data**, not reference material: `*.seed.json` datasets fed to
@@ -231,11 +226,10 @@ npm --prefix server test           # runs unit + integration suites
 
 They **self-skip** (not fail) when the container is unreachable — a `vitest`
 setup file points `core/aws/clients` at `localhost:4566`, and each suite probes
-the port at collection time. So a local run stays green without Docker (CI
-stands LocalStack up and asserts it is reachable), while a developer with the
-container up gets full coverage. Each test
-uses a throwaway `compId`/`sessionId` and cleans its partition, so the suites are
-safe to run repeatedly against the persistent volume.
+the port at collection time, so a local run stays green without Docker (CI
+stands LocalStack up and asserts it is reachable). Each test uses a throwaway
+`compId`/`sessionId` and cleans its partition, so the suites are safe to run
+repeatedly against the persistent volume.
 
 ### Deploy & fast-iterate against real AWS
 
@@ -253,8 +247,8 @@ npm run deploy:guided   # first time only: cdk bootstrap && cdk deploy
 The three SSM params + the `timeradmin` Cognito group must exist first
 (first-deploy prerequisites: [`deploy.md`](./deploy.md) §0). For a fast inner loop
 against a **personal dev stack**, `npm run watch` (`cdk watch --hotswap`) pushes
-Lambda code changes in seconds — dev only, never prod (it deliberately
-introduces CloudFormation drift). **Phase 2:** with a LocalStack Pro license,
+Lambda code changes in seconds — dev only, never prod (hotswap introduces
+CloudFormation drift). **Phase 2:** with a LocalStack Pro license,
 `npm run deploy:local` (`cdklocal deploy`) runs the whole stack — incl. native
 WebSocket + Lambda — locally.
 

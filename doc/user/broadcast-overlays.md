@@ -19,7 +19,7 @@ timer and the results — no operator sits on them during the show.
    competition that works until the event ends.
 2. Set **Background** first (below) for your graphics pipeline.
 3. Copy the **live overlays first** (VS live, SVO, timer), then copy any
-   round-pinned links only when you intentionally need a fixed round. A copied
+   round-pinned links only when you need a fixed round. A copied
    link's label reads _— copied!_ for a few seconds; changing a picker rebuilds
    the link and clears the mark, so copy it again. If the browser blocks the
    clipboard (common when the app is opened over plain `http://` on a venue
@@ -30,18 +30,17 @@ The page mints a **Speed** set and a **Freestyle** set for the same competition,
 side by side on a wide screen. Each set opens with its **Live** group (load once,
 follows the board), followed by its **Round-pinned** group.
 
-The **Round** and **Gender** pickers build only the round-pinned links — plus
-the division the live VS link follows, which is why it takes the Gender. Live
-overlays follow the control board selection and do not need per-round
-re-copying.
+The **Round** and **Gender** pickers build the round-pinned links; **Gender**
+also sets the division the live VS link follows. Live overlays follow the
+control board selection and do not need per-round re-copying.
 
 **Revoke all links** kills every outstanding link at once. Use it if a link
 leaks. The page asks first, because every source you pasted (OBS, H2R, a
 Companion button) stops working immediately; **Keep links** backs out. After
 revoking, generate a fresh set and paste it in again.
 
-> The links are read-only by design. Nothing behind them can change a result, so
-> they are safe to paste into a production rig, a Companion button or a shared
+> The links are read-only: nothing behind them can change a result, so they are
+> safe to paste into a production rig, a Companion button or a shared
 > show doc — but they _do_ expose the event's live data, so treat them like any
 > other production credential.
 
@@ -56,7 +55,7 @@ revoking, generate a fresh set and paste it in again.
 4. Leave _Shutdown source when not visible_ **off**, so the overlay stays
    connected and is already up to date when you cut to it.
 
-That is all. The overlays have transparent backgrounds, so they composite
+The overlays have transparent backgrounds by default, so they composite
 straight over your programme feed.
 
 ## Background modes
@@ -70,28 +69,22 @@ choice on the Overlays page, and travels in the link.
 | **Chroma key (magenta)**  | Your chain cannot carry alpha: HDMI capture, an ATEM Mini-class switcher, a hardware keyer. The overlay is filled with magenta `#FF00FF` for you to key out. |
 | **H2R**                   | A chain that flattens the overlay onto a coloured ground _before_ the keyer                                                                                  |
 
-Magenta is the key colour because the graphics use green for winners and the GO
-light, and the athlete flags carry every other primary — magenta is the one
-colour that never appears in the content, so keying it can never punch a hole in
-a name plate or a flag. The graphics carry two state colours to keep clear of
-when you pick a key: winners and the GO light are green `#65BC7B`, and a decided
+Magenta never appears in the graphics or the athlete flags, so keying it cannot
+punch a hole in a name plate or a flag. Two state colours to keep clear of when
+you pick a key: winners and the GO light are green `#65BC7B`, and a decided
 head-to-head frames the slower lane's plate in orange-red `#F04E34`.
 
 If your keyer only offers green or blue, those are available too — but only use
 them if nothing green or blue is ever on screen.
 
 On a chroma-key background the see-through grey plates (empty slots, the VS stat
-bands) are drawn as solid grey instead: a keyed feed cannot carry
-transparency, and a solid band keys cleanly rather than half-disappearing.
-Transparent and H2R keep them see-through.
+bands) are drawn solid grey so they key cleanly. Transparent and H2R keep them
+see-through.
 
 ## What each overlay shows
 
 All of them are **blank when they have nothing to say**, so an overlay left up
 between matches composites away to nothing rather than showing an empty box.
-
-For active operation, keep to live-following overlays first; use pinned
-rankings/bracket/standings overlays mainly between heats.
 
 | Overlay                         | Shows                                                                                                             |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -118,8 +111,8 @@ in its own corner; with no athletes or a full pair it shows both.
 Several overlays come in a round-pinned and a **live** flavour. The live ones
 follow the control board's current selection, so you load them into OBS once at
 the start of the day and they stay right through quarters, semis and the final.
-The Overlays page lists them first, in each discipline's **Live** group.
-Round-pinned links are for when you deliberately want to show an earlier round.
+Use round-pinned links to show a fixed or earlier round — typically rankings,
+bracket and standings between heats.
 
 ## A workable OBS layout
 
@@ -135,9 +128,8 @@ full OBS scene building on desktop.
 
 ## If an overlay goes blank or stale
 
-Overlays are deliberately silent when there is no data — an empty overlay is
-usually correct, not broken. An overlay that hits an internal error also goes
-blank — transparent, or its `?bg=` colour — rather than putting an error on air,
-and retries on its own: first after a couple of seconds, then at most every
-half minute. If you think one is genuinely
-stuck, see [Troubleshooting](./troubleshooting.md#an-overlay-is-blank-or-stuck).
+An overlay with no data shows nothing, so a blank overlay is usually correct,
+not broken. An overlay that hits an error also goes blank — transparent, or its
+background colour — rather than putting an error on air, and retries on its own.
+If one seems stuck, see
+[Troubleshooting](./troubleshooting.md#an-overlay-is-blank-or-stuck).

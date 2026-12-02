@@ -8,11 +8,10 @@ The physical operator input is a set of **Sony "Buzz!" buzzers** (the PS2/PS3
 quiz-show controllers, also sold in a USB-wired PC variant). The web app never
 speaks to them directly — it reads them through the browser **Gamepad API**
 (`navigator.getGamepads()`), so any controller that presents standard buttons
-works; the Buzz! is just the one the venue uses. The input plumbing is
-documented in code (`app/hooks/useGamepads.tsx`,
-`app/state/gamepadSelection.tsx`, `app/hooks/useAdvanceInput.ts`); this file is
-the **hardware-side reference** — which physical button is which index — so the
-mapping constants in the pages aren't magic numbers.
+works; the Buzz! is the one the venue uses. The input plumbing is in
+`app/hooks/useGamepads.tsx`, `app/state/gamepadSelection.tsx` and
+`app/hooks/useAdvanceInput.ts`; the tables below map each physical button to its
+index, so the mapping constants in the pages aren't magic numbers.
 
 ## How a press reaches the board
 
@@ -88,14 +87,14 @@ tables below are the source those pages pass in.
 
 ## How the app maps buttons to actions
 
-> **Operator-facing view.** Which button an operator presses, and why, is the
-> manual's job — [`user/speedline-timing.md`](../user/speedline-timing.md#buzzer-buttons)
+> **Operator-facing view:** which button an operator presses, and why —
+> [`user/speedline-timing.md`](../user/speedline-timing.md#buzzer-buttons)
 > and [`user/freestyle-judging.md`](../user/freestyle-judging.md#buzzer-buttons).
 > This section owns the **index → action** binding the code is written against;
 > keep the two in step when a mapping moves.
 
 Actions bind to the **numeric index**, so which physical button fires an action
-is a consequence of the table above. Only handsets 1–3 are used today.
+is a consequence of the table above.
 
 ### Speedline (`app/pages/Speedline/ControlPage.tsx`)
 
@@ -110,9 +109,8 @@ is a consequence of the table above. Only handsets 1–3 are used today.
 | 16    | H4 Yellow | False start, lane 2     |
 
 Lanes 1 and 2 each get **one buzzer** (H3, H4): its red stops that lane, its
-yellow flags a false start on that lane. (Earlier the two false starts sat on a
-single shared buzzer, H2 yellow/green — moved onto the per-lane buzzers so the
-lane judge flags their own lane.)
+yellow flags a false start on that lane, so each lane judge flags their own
+lane.
 
 ### Freestyle (`app/pages/Freestyle/CountdownControl.tsx` + `BestTrickPanel.tsx`)
 
@@ -133,7 +131,7 @@ One pad drives both players: player 2's handler adds an offset of +5
 
 The Freestyle single-button flow (`app/hooks/useAdvanceInput.ts`) steps the
 whole board via **keyboard Space _or_ pad button `ADVANCE_BUTTON = 10`** (H3
-Red). Index 10 was chosen because indices 0–9 are all claimed above.
+Red), because indices 0–9 are all claimed above.
 
 **Caveat (venue call, per ADR 0037).** Many standalone USB buzzers present as a
 plain keyboard **Space** (works with the ADVANCE leg as-is) or as pad **button

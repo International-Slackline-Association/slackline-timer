@@ -920,8 +920,8 @@ test; **no** `CssVarsProvider` — experimental, and not required).
 "broadcast"`.** A chroma-vs-solid distinction is knowable at runtime from
    `?bg=` (`overlayBg.ts` `isChromaBackground()`), so it doesn't fork the enum.
 3. **No `sx` on templated leaf concepts; `sx` allowed on containers.** Leaves
-   (`Numeral`, `ElapsedTime`, `AthleteName`, `RankBadge`, `FlagRow`,
-   `ResultText`) accept no `sx`/`style`/`className` — gaps surface as new
+   (`Numeral`, `ElapsedTime`, `AthleteName`, `RankBadge`, `FlagRow`)
+   accept no `sx`/`style`/`className` — gaps surface as new
    variants, not local overrides; containers (`Plate`, `Box`, overlay shells) do.
 4. **Overlay scaling is the vw/vh helper** (`app/util/overlayScale.ts`). OBS
    captures at 1920×1080 — the reference frame the `refVw`/`refVh` math is keyed
@@ -1329,7 +1329,7 @@ freestyle plane is athlete-keyed end to end. Two things were still keyed by
 the recorder's best-of-3 `runWins` tally (0017 §2), and the head-to-head
 overlays' side order. But athletes routinely **switch sides between the runs**
 of a best-of-3 (neutralising a lane advantage), and the Swap button
-(control-athlete-lane-swap, 2026-07-20) deliberately left `runWins` untouched —
+(control-athlete-lane-swap, 2026-07-20) left `runWins` untouched —
 so a mid-series swap re-credited every earlier run-win to whoever now stood on
 that lane, and the clinch could PUT the **loser** as `Match.winnerId`. On air,
 the overlays disagreed among themselves: SVO-B and the lane names follow the
@@ -1421,8 +1421,7 @@ and can't grow a group per event.
    WS `$connect` authorizer runs the same grant check against the joined
    session, so an ungranted manager can't even open the socket. `POST
 /competitions` (create) and the manager-management routes stay
-   `requireAdmin` (superadmin only). The client gate (`RequireSignedIn`,
-   formerly `RequireGroup`) now admits any ISA login and hides the
+   `requireAdmin` (superadmin only). The client gate (`RequireSignedIn`) now admits any ISA login and hides the
    superadmin-only affordances on `isSuperadmin`; enforcement is not there.
 
 **Consequences.** A manager operates only their granted competitions —
@@ -1435,7 +1434,7 @@ to "any verified ISA login" — an ungranted ISA token is now authorized at the
 gateway and burns an entity-Lambda invocation + one grant read before its 403
 (bounded by the 20 rps stage throttle and reserved-concurrency caps); (b) a
 revoked manager's **reconnect attempts stay silent**: on an established
-session `useWS` deliberately does not raise the denied screen (the same
+session `useWS` does not raise the denied screen (the same
 `everOpened` guard that keeps a live control page mounted through a venue
 network blip), so denied reconnects just retry at the jittered 30s-capped
 backoff (~2 authorizer calls/30s/tab) until the page is left. A **pre-open**
@@ -1599,7 +1598,7 @@ never was: the panel itself holds it, and it is the same object the panel alread
 serialises on every `request_state`.
 
 A second, smaller gap sat on the other side of the same wire. `Stopwatch`'s
-snapshot merge (the HWC 2026 missed-stop fix) deliberately never **un**-freezes a
+snapshot merge (the HWC 2026 missed-stop fix) never **un**-freezes a
 lane off a snapshot: a display that missed a `resume` frame stays frozen until the
 next start, because a stale snapshot un-freezing a finished race is the worse
 failure. The merge had no way to tell a newer snapshot from an older one — it
@@ -1656,7 +1655,7 @@ local-actions-only rule holds: the recovered run arms the recorder, and only a
 LATER local stop records a Time). A solo operator can now reload mid-run; the
 manual's reload guidance changes accordingly. Trade-off: a restored board is one
 save-window (≤ 250 ms) behind the crash, and storage that is unavailable
-(private mode, full quota) simply leaves the panel where it stood before this
+(private mode, full quota) leaves the panel where it stood before this
 existed.
 
 ## 0048 — Deployment identity is configuration: stack-owned values come from stack outputs, externally-owned ones from `.env.deploy`

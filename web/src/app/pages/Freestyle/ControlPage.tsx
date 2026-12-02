@@ -33,7 +33,7 @@ import { WarmupCard } from './WarmupCard';
  * `deskMedia.freestyle` gate so the clocks, the plate and both Saves share one
  * 1440×900 screen — setup and warm-up left, the live column centre, the score
  * rail right. Outside it the live flow collapses to tabs (`CompactBoardLayout`).
- * The gate is width AND height; its measurements are §2 and Iteration 4 F1.
+ * The gate is width AND height; its measurements are §2 and F1.
  *
  * The columns stretch to the desk row rather than to their own content: the
  * plate is `position: sticky` inside the live column, and a sticky box may not

@@ -23,12 +23,10 @@ warm-up on the left, everything live in the middle — the state plate, the
 selection row, the run clocks, best trick — and score entry down the right, so
 the clocks, the plate and both **Save** buttons are on one screen and the loop
 between two matches is Save (right) → pick the next match (top of the middle)
-→ Reset (middle). Nothing on this layout ever folds away or moves: the step
-you are working on is the one whose caption is printed dark and bold with a
-short bar beside it, and every other section stays exactly where your hand
-left it.
+→ Reset (middle). Nothing on this layout folds away or moves: the step you are
+working on has its caption printed dark and bold with a short bar beside it.
 
-On a smaller screen — narrower than that, or just shorter, like a 1280×720 or
+On a smaller screen — narrower than that, or shorter, like a 1280×720 or
 1280×800 laptop — the same sections sit behind a row of **tabs** —
 **Setup**, **Selection**, **Run**, **Best trick** (battles only) and
 **Score** — so only one shows at a time instead of a long scroll. The board
@@ -49,8 +47,8 @@ run, the board leaves you on **Score** so you can see it saved.
 
 ## 1 · Setup
 
-**Quali or Battle** is an explicit choice, and it is the _only_ format switch
-you need: picking a mode sets the board shape _and_ the championship timings.
+**Quali or Battle** is the only format switch you need: picking a mode sets the
+board shape _and_ the championship timings.
 
 | Mode       | Board                    | Run budget | Warm-up |
 | ---------- | ------------------------ | ---------- | ------- |
@@ -70,28 +68,24 @@ can check the format without scrolling back to this section.
 **Mode** and **Set both lanes** re-arm both athletes' clocks, so the board locks
 them whenever it is holding something you would lose: a run, a break, a
 changeover, a warm-up or best-trick try under way, an armed best-trick series,
-or an athlete who has already been up — whether their clock is still holding time
-from a fall or has run all the way down. That last case is the one the board
-rests in between athletes: a spent clock reads 00:00 and is holding nothing, but
-it is the only record on the board that the turn happened, so it locks these two
-controls just as a held clock does. **Set both lanes** never reaches a clock
-that has been used, only the ones still untouched — **Reset** each athlete who
-has been up and both controls come back.
+or an athlete who has already been up — whether their clock still holds time
+from a fall or has run down to 00:00. **Set both lanes** only changes clocks
+that are still untouched. **Reset** each athlete who has been up and both
+controls come back.
 
-A locked control prints its blocker right under it — _why: locked while Athlete 1
-is on break_, _locked once Athlete 1 ran — Reset Athlete 1 first_ — so you
-never have to hover to read it. **Run (s)** and **Warm-up (s)** do the same on
-their own help line, and both lock for anything that is _running_ — not only
-their own clock: _locked while Athlete 1 runs_, _locked while Athlete 1 is on
-break_, _locked during the changeover_, _locked while a try is open_, _locked
-during the warm-up_. An athlete merely holding time does not lock them — there
-is nothing ticking to disturb. Clear what it names and the control comes back. Neither format control
-ever asks a yes/no question: if you can press it, nothing is lost.
+A locked control prints its blocker right under it — _why: locked while Athlete
+1 is on break_, _locked once Athlete 1 ran — Reset Athlete 1 first_. **Run (s)**
+and **Warm-up (s)** do the same on their own help line, and both lock for
+anything that is _running_ — not only their own clock: _locked while Athlete 1
+runs_, _locked while Athlete 1 is on break_, _locked during the changeover_,
+_locked while a try is open_, _locked during the warm-up_. An athlete holding
+time does not lock them. Clear what it names and the control comes back. Neither
+format control ever asks a yes/no question: if you can press it, nothing is
+lost.
 
 Every seconds box on the board — **Run (s)**, **Warm-up (s)** and best trick's
 **Try (s)** — ignores the scroll wheel. Rolling the mouse over one scrolls the
-page and leaves the number alone, so a scroll past the board cannot quietly
-retune a budget you are about to run.
+page and leaves the number alone.
 
 This is also where you turn the **preview** on and open the two audience screens:
 
@@ -100,33 +94,28 @@ This is also where you turn the **preview** on and open the two audience screens
   split screen in battle.
 
 Both audience screens stay **empty until the board has told them what to show**.
-A screen you have just opened — or one that has just reconnected — paints
-nothing for the moment it takes the board to answer, then fills in with the
-clock the board is actually on. The same holds when a screen _loses_ the link
-mid-run: it goes empty rather than leaving a number nobody is keeping, and fills
-back in on its own once the link returns. So an empty screen means _not
-receiving yet_, and a clock on screen is always a real one: the screens never
-invent a placeholder time to fill the gap.
+A screen you have just opened, or one that has just reconnected, stays blank
+for a moment until the board answers, then shows the clock the board is on. A
+screen that loses the link mid-run goes empty and fills back in on its own once
+the link returns. An empty screen means _not receiving yet_; a clock on screen
+is always the real one.
 
 ## 2 · Warm-up
 
 Start the warm-up clock for the athletes on the line. The card says what the
-clock is doing in a word — **ARMED**, **RUNNING**, then **WARM-UP OVER** — and it
-is deliberately half the size of the run clocks: the warm-up is the one clock on
-the board that is not a result.
+clock is doing in a word — **ARMED**, **RUNNING**, then **WARM-UP OVER**. It is
+half the size of the run clocks, because the warm-up is not a result.
 
 Stop it part-way and the card says **STOPPED · 04:59 LEFT** and draws its frame
-in a broken line, so a window already in use never looks like a fresh one. The
-audience screens read it the same way: a screen opening after you stopped the
-warm-up shows the athletes, not a warm-up clock nobody is on. Start
-picks up the rest of it; **Reset** becomes **Re-arm** with the full window on it
-(_Re-arm 07:00_), which is what the next pair gets.
+in a broken line. The audience screens read it the same way: a screen opening
+after you stopped the warm-up shows the athletes, not a warm-up clock nobody is
+on. Start picks up the rest of it; **Reset** becomes **Re-arm** with the full
+window on it (_Re-arm 07:00_), which is what the next pair gets.
 
 When it runs out you hear the warm-up beep and **Start / Stop / Reset** are
 replaced, in the same place, by a single **Re-arm** button showing the window the
-next pair gets (_Re-arm 07:00_). Nothing else on the board moves, so the button
-your hand is already on is still the button you meant to press. Change the length
-first in **Setup** if the next pair needs a different one.
+next pair gets (_Re-arm 07:00_). Nothing else on the board moves. Change the
+length first in **Setup** if the next pair needs a different one.
 
 ### What the beeps mean
 
@@ -164,24 +153,17 @@ Pick the **Round** and **Gender**, then who is competing:
 - In **Quali**, pick the single athlete.
 
 In **Quali** the whole selection is one row — **Round**, **Gender**,
-**Athlete 1** and **Next up** — because there is only ever one athlete to
-assign.
+**Athlete 1** and **Next up**.
 
 In **Battle** the row carries **Round**, **Gender**, the **Match**, and then the
 three assignment controls — **Athlete 1**, **Swap athletes**, **Athlete 2**.
-
-Those three stay together at every screen size: they wrap as one group, so on a
-wide desk they read left-to-right and on a narrow screen they stack in the same
-order, never split across the Round/Gender/Match controls. The swap button stays
-between the two athlete picks so it always reads as a swap.
-
-Picking a **Match** fills both athlete slots and is what sets the match winner
-when both scores are saved.
+Those three stay together as one group at every screen size, with the swap
+button between the two athlete picks.
 
 **Next up** (quali only) is where you name the athlete who follows the one on
-the clock, so the audience screens can call them up. Nothing on the board can
-work that out for you — a quali start list is yours, not the app's — so pick the
-name and the screens show it under the running clock, behind the same **▶** the
+the clock, so the audience screens can call them up. The board does not know
+your quali start list: pick the name and the screens show it under the running
+clock, behind the same **▶** the
 battle board puts beside whoever goes next. Pick _— none —_ to clear it. It is a
 hint, not a record: it saves nothing, it never touches a clock, and a reload
 clears it. In **Battle** the control is not there at all — the board already
@@ -224,14 +206,14 @@ Change gender dialog (Keep match)`.
 
 Each athlete card — **Athlete 1**, **Athlete 2** — has a countdown clock with
 **Start / Stop / Reset**, plus one more control that sits in the same place in
-both modes: **Take break (n left)** in quali, **End turn** in battle. **End turn** is how a fall ends a turn — it stops
+both modes: **Take break (n left)** in quali, **End turn** in battle. **End
+turn** is how a fall ends a turn — it stops
 the clock and hands over, leaving the rest of the budget on the card. One green
 handset button drives whichever of the two the mode is showing.
 
 **Reset** re-arms that athlete's clock to the budget it was last set to, and only
 that athlete's; it sits at the far end of the card's bottom row, behind a dashed
-line and across the card from **Stop**, so a hand reaching for Stop never lands
-on it.
+line and across the card from **Stop**.
 
 - **Every card says its state in a word** — _READY_ before the turn, _RUNNING_
   while the clock counts, _BREAK · 1 LEFT_ on a quali break, _TURN TAKEN ·
@@ -240,29 +222,26 @@ on it.
   state — thick while it counts, broken once a turn has been taken off it — so
   an athlete who has already gone never looks like one still waiting.
 - **The lit Start is the next one** — only the athlete the next ADVANCE press
-  would start has a filled green **Start**; the other is outlined. One green
-  button on the board, and it is always the buzzer's.
+  would start has a filled green **Start**; the other is outlined.
 
 - **Reset asks first whenever a turn would have to be re-timed** — while the
   clock runs, on a break, or after a fall (the clock is holding the rest of the
   budget). The question is headed for the athlete it stands over — **Reset Athlete
   2?**, answered by **Keep timing** or **Reset Athlete 2** — and names what is on
-  that clock and what a reset would re-arm it to. A clock that is untouched, or already down to _FINISHED_, has nothing
-  left to lose and re-arms on the press — that is the press that clears the
-  board for the next athlete or the next match, and the press that gives
-  **Mode** and **Set both lanes** back over in Setup. The yellow handset key
-  follows the same rule as the button. If a second panel re-arms that clock while the
-  question is on your screen, the question closes with it — there is nothing
-  left to answer, and it stays closed: a question that goes away on its own
-  never comes back on the next turn. Every question on the board works that
-  way, so anything you see asked, you asked for.
+  that clock and what a reset would re-arm it to. A clock that is untouched, or
+  already down to _FINISHED_, re-arms on the press — that is the press that
+  clears the board for the next athlete or the next match, and the press that
+  gives **Mode** and **Set both lanes** back over in Setup. The yellow handset
+  key follows the same rule as the button. If a second panel re-arms that clock
+  while the question is on your screen, the question closes and does not come
+  back. Every question on the board works that way.
 
 - **Breaks** — in quali an athlete may take up to **2 breaks** during their run.
   The board tracks the allowance and shows what is left.
 - **Changeover** — in a battle, ending a turn starts a count-up clock in the
   **Changeover** gutter between the two athlete cards, so the handover is
-  visible and timed. The gutter is always there — it reads — while no changeover is running,
-  so the two athlete cards never shift sideways. Whenever no clock is running
+  visible and timed. The gutter is always there and shows a dash while no
+  changeover is running. Whenever no clock is running
   it also names who is up (_Next: Bianchi_) — the athlete the next ADVANCE press
   would start. Once the opponent's budget is spent there is no handover left to
   time: the same athlete comes back out, so the gutter counts the same gap under
@@ -281,33 +260,30 @@ on it.
   names and the control comes back.
 - **The state plate** — the wide coloured plate above the athlete cards is the
   board's headline. It shortens the two slots to **P1** and **P2** — Athlete 1
-  and Athlete 2 — followed by the athlete's name once one is picked
-  (_P1 BIANCHI_). Its left half says where the board is and carries every live
+  and Athlete 2 — followed by the athlete's name once one is picked (_P1
+  BIANCHI_). Its left half says where the board is and carries every live
   number: the clock, the breaks still allowed, and the run a paused athlete is
-  holding (_RUNNING · P1 BIANCHI · 02:14 left_, _BREAK · 00:22 · 1 left · 01:50 held_).
-  Its right half says what the next ADVANCE press will do (_STOP · Athlete 1 ·
-  C. Bianchi_), with the press after that on the line below — it names the press
-  and never repeats a number the left half is already counting. That line
-  answers in every state, the end of a match included: it says _again_ when the
-  same athlete takes another turn because their opponent's budget is spent, and
-  it warns you a press ahead when the one after next will have nothing left to
-  do (_then: nothing to advance — Begin best trick or Reset a lane_). What it
-  promises is what it then says: once that turn ends the left half reads
-  _AGAIN · P1 BIANCHI · 01:40 held_ — who is coming back out, and how much of
-  their budget is left to decide it with. The plate's
-  colour is the colour of that next press: green to start something, red to end
-  something, amber for a break, grey when there is nothing left to advance.
-  Because that colour follows the press and not the board, a narrow stripe down
-  the plate's left edge carries the board's own state in the athlete cards'
-  colours — teal while someone is running, amber on a break or between turns,
-  red once a budget is spent, grey when nothing is live. It is always in the
-  same place, so one glance says whether the board is live whatever the next
-  press happens to be. Its
-  bottom line carries everything outside that cycle: the warm-up while it runs,
-  where each athlete's save stands once there is nothing left to advance, and
-  the three warnings — _select an athlete_, the link (_preview not receiving_,
-  or _not connected_ on a board that never reached the relay), and _audio
-  locked_.
+  holding (_RUNNING · P1 BIANCHI · 02:14 left_, _BREAK · 00:22 · 1 left · 01:50
+  held_). Its right half says what the next ADVANCE press will do (_STOP ·
+  Athlete 1 · C. Bianchi_), with the press after that on the line below — it
+  names the press and never repeats a number the left half is already counting.
+  That line answers in every state, the end of a match included: it says _again_
+  when the same athlete takes another turn because their opponent's budget is
+  spent, and it warns you a press ahead when the one after next will have
+  nothing left to do (_then: nothing to advance — Begin best trick or Reset a
+  lane_). Once that turn ends the left half reads _AGAIN · P1 BIANCHI · 01:40
+  held_ — who is coming back out, and how much of their budget is left to decide
+  it with. The plate's colour is the colour of that next press: green to start
+  something, red to end something, amber for a break, grey when there is nothing
+  left to advance. Because that colour follows the press and not the board, a
+  narrow stripe down the plate's left edge carries the board's own state in the
+  athlete cards' colours — teal while someone is running, amber on a break or
+  between turns, red once a budget is spent, grey when nothing is live. The
+  plate's bottom line carries everything outside that cycle: the warm-up while
+  it runs, where each athlete's save stands once there is nothing left to
+  advance, and the three warnings — _select an athlete_, the link (_preview not
+  receiving_, or _not connected_ on a board that never reached the server), and
+  _audio locked_.
 - **ADVANCE** — the whole board can be stepped with a single input: the keyboard
   **Space** bar, handset 3's red buzzer, or a **click on the state plate** —
   all three are the same press. Each one moves the board to whatever comes next,
@@ -316,16 +292,14 @@ on it.
   run is finished, both battle budgets are spent, the break allowance is used up
   or every best-trick try is taken), the board answers with that same pulsing
   alarm, greys the plate for a second and names what to do instead — and changes
-  nothing. Stop and Reset stay deliberate manual acts, so a
-  press can never end a run by accident.
+  nothing.
 - **A locked handset key answers the same way** — press an athlete's red, yellow,
   green or blue key, or the orange try key, while the board has it locked and
   you get that same pulsing alarm and a second of grey plate, carrying that key's
   own reason (_locked while Athlete 1 runs_, _locked during best trick — Leave
   best trick first_). The words are the ones printed under the locked button on
-  screen, and nothing on the board moves. So a key that did nothing is never
-  mistaken for a handset that is not plugged in — without looking away from the
-  clocks.
+  screen, and nothing on the board moves, so a locked key is never mistaken for
+  a handset that is not plugged in.
 - **Screen and buzzer never fight** — clicking a control with the mouse does not
   park the keyboard on it, so the next Space or buzzer press still advances the
   board. Mix the two freely.
@@ -338,36 +312,32 @@ on it.
   answer. The same goes for an open picker list: the press belongs to the list,
   never to the board.
 - **The clocks are timed on this device** — the run, warm-up and best-trick
-  clocks on the board keep counting whatever the connection is doing, and stay
-  on screen while it drops and comes back. The clocks keep running while the
-  board shows _Reconnecting…_ — the preview is the only surface not receiving,
+  clocks keep counting whatever the connection is doing, including while the
+  board shows _Reconnecting…_. The preview is the only surface not receiving,
   and it picks the running clocks back up as soon as it reconnects.
 - **Leaving the board asks first** — while anything is ticking (a run, a break,
   the changeover, the warm-up or an open try) the browser warns before a close,
   a reload or a click away, because this tab is where the clocks live. With
   nothing running it lets you go without a word.
-- **The status chips under the title** — they never move, and they are the
-  board's health at a glance. The first reads _Connected_ once the board is on
-  the relay. A board on its way there reads _Connecting…_ — a fresh page is
-  never anything else for its first moment — and _Not connected_ if it never
-  arrives; a board that had the link and lost it reads _Reconnecting…_ and then
-  _Connection lost_. On every reading but _Connecting…_, the line under the chips
-  adds _clocks keep running; the preview is not receiving_ — so keep operating
-  and leave the reset alone. The line is there in every state, empty while the
-  link is healthy, which is why the row never grows or shifts the desk under
-  your hand. Once the chip turns red, the plate's bottom line says the same thing in its
-  own words — _preview not receiving_ after a link that dropped, _not connected_
-  on a board that never reached the relay at all; a link that drops and comes
-  straight back never puts either there. The second says who else is on the
-  board — **peer: awaiting**, **peer: answered** or **peer: none**, read in full
-  under [Two panels on one board](#two-panels-on-one-board). The third reads
-  _Audio armed_, or a red **AUDIO LOCKED** (with _click anywhere to unlock
-  audio_ on the line under the chips) until you click the page once: a browser
-  opened straight from the login screen blocks sound until it is clicked, and
-  the board is silent until you do (see
-  [Troubleshooting](./troubleshooting.md#no-sound-audio-locked)). The fourth,
-  **Sound on this panel**, is the horn switch above — click it to hand the
-  tones to the other board at the desk.
+- **The status chips under the title** — the board's health at a glance. The
+  first reads _Connected_ once the board is on the server. A board on its way
+  there reads _Connecting…_, and _Not connected_ if it never arrives; a board
+  that had the link and lost it reads _Reconnecting…_ and then _Connection
+  lost_. On every reading but _Connecting…_, the line under the chips adds
+  _clocks keep running; the preview is not receiving_ — so keep operating and
+  leave the reset alone. Once the chip turns red, the plate's bottom line says
+  the same thing in its own words — _preview not receiving_ after a link that
+  dropped, _not connected_ on a board that never reached the server at all; a
+  link that drops and comes straight back never puts either there. The second
+  says who else is on the board — **peer: awaiting**, **peer: answered** or
+  **peer: none**, read in full under [Two panels on one
+  board](#two-panels-on-one-board). The third reads _Audio armed_, or a red
+  **AUDIO LOCKED** (with _click anywhere to unlock audio_ on the line under the
+  chips) until you click the page once: a browser opened straight from the login
+  screen blocks sound until it is clicked, and the board is silent until you do
+  (see [Troubleshooting](./troubleshooting.md#no-sound-audio-locked)). The
+  fourth, **Sound on this panel**, is the horn switch above — click it to hand
+  the tones to the other board at the desk.
 - **Save confirmations appear top right**, clear of the clocks and the athlete
   cards, and fade on their own.
 
@@ -387,23 +357,19 @@ C. Bianchi_).
 
 The panel reads like an athlete card. Each side shows its tally against the cap,
 and **ON THE LINE** marks the athlete the board is waiting for. Above the try
-clock a word says where the series is — _NEXT · name_ between attempts,
-_TRY OPEN · name_ while a window runs, _SERIES COMPLETE_ once every try is spent
-— and the clock's frame lights and thickens while it counts, exactly like an
-athlete card's clock. A locked **Start try** prints its reason underneath, in the same
-words the athlete cards use.
+clock a word says where the series is — _NEXT · name_ between attempts, _TRY
+OPEN · name_ while a window runs, _SERIES COMPLETE_ once every try is spent —
+and the clock's frame lights and thickens while it counts, exactly like an
+athlete card's clock. A locked **Start try** prints its reason underneath, in
+the same words the athlete cards use.
 
-While a window is open, **End try** is the only lit button on the panel: the
-press you need is the one you cannot miss.
+While a window is open, **End try** is the only lit button on the panel.
 
 **Reset series** starts the tries over, and **Leave best trick** ends the phase.
-Both sit with the tries and try-length settings rather than beside the try
-buttons, so the presses with no undo are never next to the one you make under
-pressure. Once either athlete has taken a try, both ask first — and they ask
-the same question, because both throw the two counts away: those counts are the
-only record that the tries happened, so there is nothing to restore them from.
-Answer **Keep series** to stay where you are. On a series nobody has taken a try
-in yet, both go through on the press.
+Both sit with the tries and try-length settings, away from the try buttons. Once
+either athlete has taken a try, both ask first, because both discard the try
+counts and they cannot be restored. Answer **Keep series** to stay where you
+are. On a series nobody has taken a try in yet, both go through on the press.
 
 Best trick comes _after_ both turns, and the board enforces that:
 
@@ -451,13 +417,13 @@ Notes:
   says which field and what its maximum is — _Difficulty: Max 40_.
 - **Overall can be overridden.** Type into the Overall box to set it by hand.
   The box then carries a **use computed** button, and it stays overridden while
-  you keep editing the components. Press **use computed** — or simply empty the
-  box — to hand it back to the components. Picking a different athlete for that
-  slot starts a fresh, computed Overall.
+  you keep editing the components. Press **use computed** — or empty the box —
+  to hand it back to the components. Picking a different athlete for that slot
+  starts a fresh, computed Overall.
 - **The Overall has a ceiling too**: 100 in Quali, 120 in a Battle (the
   components' maxima added up). Above it the field turns red and **Save** is
-  blocked — and a value over the ceiling is refused wherever it is entered, so a
-  later correction cannot slip one past either. There is no floor — in a Battle a
+  blocked — and the **Scores** page refuses a value over the ceiling too. There
+  is no floor — in a Battle a
   heavy control penalty may legitimately take the Overall below zero: type the
   minus first, the box keeps exactly what you type, and **Save** stays blocked
   (the status line reads _Overall: Enter a number_) until it is a number again.
@@ -466,12 +432,10 @@ Notes:
 Press **Save** per athlete, or just press **Enter** — typing the numbers and
 pressing Enter records that athlete without your hand leaving the keyboard.
 **Save** stays grey, and Enter does nothing, until you have typed a number, so a
-stray Enter on an empty panel can never record a 0 and flip a match. An athlete
-who did not perform is a **DNF**, not a 0; a judged 0 is typed into the Overall
-box. Tab
-walks the components in order and steps from the Overall straight to **Save**;
-**use computed** sits inside the Overall box and is a click, not a stop on that
-run. In
+stray Enter on an empty panel cannot record a 0. An athlete who did not perform
+is a **DNF**, not a 0; a judged 0 is typed into the Overall box. Tab walks the
+components in order and steps from the Overall straight to **Save**; **use
+computed** sits inside the Overall box and is a click, not a Tab stop. In
 **Quali** only Athlete 1 records — one athlete at a time. In **Battle** both
 athletes score, and the winner is set once both scores are stored — a save that
 fails decides nothing until you retry it.
@@ -497,7 +461,7 @@ If it keeps failing, see
 [Troubleshooting](./troubleshooting.md#times-or-scores-are-not-saving).
 
 A saved panel locks on the value it recorded. The fields stay fully readable —
-they simply cannot be typed into any more, and each one carries a padlock.
+they cannot be typed into any more, and each one carries a padlock.
 **Save** and **DNF** stay where they are, greyed out, so nothing below them
 moves when a save lands. The panel unlocks when you pick a different athlete for
 that slot, which is how you move on to the next pair. There is no re-save from
@@ -515,21 +479,20 @@ on the panel: one score row, not two, nothing deleted, and the panel comes back
 locked on the moved value under the new name. In a **Battle** the winner is
 worked out again from where the scores now stand. Leave the button alone if the
 change of athlete was only the next one up — judge them and save as usual, and
-the earlier row stays exactly where it is. It is a live-board shortcut for the
-score you have just entered; anything older is a job for the **Scores** page.
-The button is only offered while the new athlete's panel is blank, because the
-move would replace whatever you had typed there. Type a number and it gives
-way to the Scores-page line, which opens on the stored row. Clear the fields
-and the button comes back. The board never offers a move onto an athlete who
-already has a score for the round. Their stored score comes back locked
-instead (below), because each athlete has one score per round. To replace a
-judged result, use the **Scores** page and edit the row there.
+the earlier row stays exactly where it is. Anything older than the score you
+have just entered is corrected on the **Scores** page. The button is only
+offered while the new athlete's panel is blank, because the move would replace
+whatever you had typed there. Type a number and it gives way to the
+Scores-page line, which opens on the stored row. Clear the fields and the
+button comes back. The board never offers a move onto an athlete who already
+has a score for the round — each athlete has one score per round, so their
+stored score comes back locked instead (below).
 
 Pick an athlete who already has a score for the round you are in and it comes
 straight back: the five fields fill with what was stored and the panel arrives
-locked on **SAVED 26.00**, with the same link to the **Scores** page. That is
-the board telling you this athlete is already judged, so a second entry cannot
-quietly replace the first. It works in **Qualification** — where there is no
+locked on **SAVED 26.00**, with the same link to the **Scores** page: this
+athlete is already judged, and a second entry cannot replace the first. It
+works in **Qualification** — where there is no
 match to pick, only the athlete — exactly as it does in **Battle**, and it is
 what you get back after a reload or a rejoin. An athlete with nothing stored for
 that round opens empty and ready, reading **not entered**.
@@ -543,12 +506,13 @@ already saved.
 
 Once both athletes are saved, **Reset lanes for the next match** re-arms both
 countdowns in one press. On a wide **Score** tab it stands beside the two
-panels, under the winner line. In the narrow score column it sits below them. After two full turns there is nothing to lose, so it
-does exactly that; only an athlete still holding time on the clock makes it ask
-first, and the question names what each of them holds in the same words that
-athlete's own **Reset** uses. Saved scores are untouched. It is locked whenever
-the two per-athlete **Reset** buttons are — while a turn is running, and through
-best trick until you leave it — and says so under the button.
+panels, under the winner line. In the narrow score column it sits below them.
+After two full turns it re-arms on the press; only an athlete still holding time
+on the clock makes it ask first, and the question names what each of them holds
+in the same words that athlete's own **Reset** uses. Saved scores are untouched.
+It is locked whenever the two per-athlete **Reset** buttons are — while a turn
+is running, and through best trick until you leave it — and says so under the
+button.
 
 In **Quali** the same reset is **Reset lane for the next athlete**, under the
 panel once Athlete 1 is saved. It re-arms the one clock, and asks first only
@@ -569,13 +533,10 @@ neither is the master.
   Stop and ADVANCE all work as usual.
 - When the other panel starts or stops a clock, that athlete's card is marked
   **by other panel** for two seconds, and a selection it changes marks the
-  selection row **changed by another panel** — a board that moves on its own
-  always says who moved it.
+  selection row **changed by another panel**.
 - A **Mode** switch on one panel carries the whole format to the other: it flips
   to the same board, its **Run (s)** and **Warm-up (s)** boxes take the new
-  format's seconds, and both athletes' clocks re-arm to the new run budget. Only
-  the panel that pressed it re-arms the board, so the two never hand each other
-  different budgets.
+  format's seconds, and both athletes' clocks re-arm to the new run budget.
 - The best-trick series is shared the same way: arming it raises the panel on
   both devices, and the open try window, whose turn it is and each side's tally
   read the same on each. A try is counted where it is started, once — the other
@@ -587,9 +548,8 @@ neither is the master.
   whichever panel saved them. A score you are typing for that athlete is kept,
   never replaced; clear its fields and the saved one appears.
 - When each panel saves one athlete of a battle, the match winner is still
-  recorded: whichever panel saved an athlete itself stores the winner as soon
-  as the other athlete's score reaches it. A board that only shows two scores
-  saved elsewhere never stores one.
+  recorded, by a panel that saved one of the two scores. A board that only shows
+  two scores saved elsewhere never stores it.
 - After a reload the board picks the turn order back up from the other panel:
   the athlete who has not had their turn is still the one ADVANCE starts next.
 - The audience screens are not disturbed by a panel opening: a projector or

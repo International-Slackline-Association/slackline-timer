@@ -60,7 +60,7 @@ npm test
 The backend deploys with AWS CDK and the frontend syncs to S3 + CloudFront; both
 require an `AWS_PROFILE`. The cost backstop needs its alert address passed at
 deploy time (`-c billingAlertEmail=<address>`) — it is deployment configuration
-and is deliberately not committed. See [`doc/dev/deploy.md`](./doc/dev/deploy.md).
+and is not committed. See [`doc/dev/deploy.md`](./doc/dev/deploy.md).
 
 ## Contributing
 

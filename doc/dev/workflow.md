@@ -1,10 +1,9 @@
 # Development Workflow
 
-> **`doc/@work/`** holds the living project-management docs — `status.md` (the
-> backlog), `plans.md` (per-item specs) and `human-tasks.md` (owner-only tasks).
-> They are working state, not published with the source, so this repository does
-> not carry them: references to them below are written as `@work/<file>` rather
-> than as links. `doc/dev/` is the durable engineering reference and ships.
+> **`doc/@work/`** (gitignored) holds the project-management working state —
+> `status.md` (the backlog), `plans.md` (per-item specs) and `human-tasks.md`
+> (owner-only tasks). It is not in the repository, so it is cited as
+> `@work/<file>`, not linked.
 
 How we build Slackline Timer. The goal: every change is small, tested, and
 reviewable, and `main` is always releasable.
@@ -32,8 +31,7 @@ We work red → green → refactor:
 
 1. **Red** — write a failing test that captures the desired behaviour. The test
    is the spec. Example: `web/test/app/util/time.test.ts` was written before
-   `time.ts`, encoding the exact display rules ported from timertimer (incl. the
-   `DNF` sentinel).
+   `time.ts`, encoding the exact display rules (incl. the `DNF` sentinel).
 2. **Green** — write the minimum code to pass.
 3. **Refactor** — clean up with the test as a safety net.
 
@@ -170,10 +168,9 @@ A change is done when:
       browser driver (`.claude/skills/timer-run-speedline-timer/`) — from that
       dir, `node driver.mjs judge-e2e` (see `doc/dev/judge-e2e-smoke.md`) for the
       record→persist→rank path, and `node driver.mjs overlays` for the overlay
-      renders — a smoke that they render at all, not a fidelity diff: the LAAX
-      reference composites they used to be compared against are not part of this
-      repository (see design-system §7), and the behaviour that was load-bearing
-      is pinned by `overlays.test.tsx` instead.
+      renders — a smoke that they render at all, not a fidelity diff (no
+      reference composites are in this repository, see design-system §7); the
+      load-bearing overlay behaviour is pinned by `overlays.test.tsx`.
       **Any console/recorder UI change also re-runs the driver smokes
       that _drive_ the console — `realtime-recovery`, `freestyle-battle`,
       `display-signoff`, and `peer-mirroring` (the ADR 0038 two-tab pair) —
@@ -185,10 +182,8 @@ A change is done when:
       0024; the room re-converges either way, since every sender queues its own
       frames while its socket is down). Read the FAIL list, not the numerator.
       Those smokes step through the console UI (selecting round/gender/match,
-      recording), so a console-only edit can silently break them: ADR 0033
-      round-scoped the match dropdown and quietly broke `judge-e2e`, caught only
-      later when `realtime-recovery` was built. A UI edit that "can't affect
-      realtime" still owes this suite. That leaves only the **un-automatable
+      recording), so a console-only edit can silently break them — a UI edit
+      that "can't affect realtime" still owes this suite. That leaves only the **un-automatable
       realtime WS fan-out** as the genuine by-hand obligation: anything touching
       the WS protocol, timers, or sync runs once against `npm run dev` with a
       control and a preview tab side by side — the live relay loop, beeps,
@@ -202,14 +197,15 @@ A change is done when:
 - [ ] **The published manual updated when something an operator _sees_ changed**
       — a console control, a button mapping, an admin field, an overlay link.
       `doc/user/` is shipped to operators at `/help`; a stale page there is a
-      live-event problem, not a docs problem. Keep the linking rule
-      (`@work/status.md` §0): a user page never links into `doc/dev/`.
+      live-event problem, not a docs problem. Keep the linking rule (enforced
+      by `web/test/app/manual.test.ts`): a user page never links into
+      `doc/dev/`.
 - [ ] **Infra change: the stack ledger is current.** Adding/renaming a CDK stack
       or a `RemovalPolicy.RETAIN` resource updates `server/scripts/decommission/stacks.json`
       (a live/planned entry per synthesized stack + its RETAIN/orphan resources).
-      `test/infra/stack-ledger.test.ts` enforces this — it fails if the ledger
-      drifts — so the record of what each stack owns and how it is torn down is
-      never lost to a code change.
+      `test/infra/stack-ledger.test.ts` fails if the ledger drifts, so the
+      record of what each stack owns and how it is torn down cannot be lost to a
+      code change.
 - [ ] CI is green on the pull request.
 
 ## Deploy / release

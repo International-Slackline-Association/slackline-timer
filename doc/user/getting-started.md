@@ -45,9 +45,9 @@ You need:
   specific competition.
 
 If you sign in and see no competitions, ask the event organiser to grant you
-access. Your login is fine; the access simply has not been given yet.
+access. Your login works; access has not been granted yet.
 
-Sessions last about an hour. When one expires the app tells you plainly — sign
+Sessions last about an hour. When one expires the app tells you — sign
 in again and carry on. Nothing you already saved is lost.
 
 ## Pick the competition first
@@ -56,7 +56,7 @@ Almost every screen works on **one selected competition**. Choose it on
 **Competitions**; the name then shows in the top bar, and stays selected on that
 device until you change it.
 
-Until you select one, the athlete/times/scores/rankings pages just ask you to
+Until you select one, the athlete/times/scores/rankings pages ask you to
 pick a competition, and the two timer launch buttons stay greyed out.
 
 ## The two consoles

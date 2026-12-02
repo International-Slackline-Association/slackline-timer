@@ -30,15 +30,15 @@ Creating a competition selects it, so you can go straight on to the athletes.
 
 **Athletes** (with the competition selected).
 
-| Field                 | Notes                                                                                                             |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **First / last name** | Kept separate because the broadcast cards set them in different weights. Leave the last name blank for a mononym. |
-| **Short name**        | Optional. Used where an overlay is tight on space; otherwise the last name is used.                               |
-| **Birth date**        | —                                                                                                                 |
-| **Country**           | A 2- or 3-letter code (`DE`, `USA`, IOC `SUI`) or a 3-digit numeric code. Drives the flag on the graphics.        |
-| **Second country**    | Optional, for dual representation; same codes as Country.                                                         |
-| **Gender**            | Determines which field the athlete competes in.                                                                   |
-| **Notes**             | Optional, internal.                                                                                               |
+| Field                 | Notes                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **First / last name** | Enter them separately — the broadcast cards set them in different weights. Leave the last name blank for a mononym. |
+| **Short name**        | Optional. Used where an overlay is tight on space; otherwise the last name is used.                                 |
+| **Birth date**        | —                                                                                                                   |
+| **Country**           | A 2- or 3-letter code (`DE`, `USA`, IOC `SUI`) or a 3-digit numeric code. Drives the flag on the graphics.          |
+| **Second country**    | Optional, for dual representation; same codes as Country.                                                           |
+| **Gender**            | Determines which field the athlete competes in.                                                                     |
+| **Notes**             | Optional, internal.                                                                                                 |
 
 ### Photos
 
@@ -58,7 +58,7 @@ that expire with the event.
 
 An athlete who already has recorded times or is placed in a match cannot be
 deleted — the app tells you so in the confirmation dialog. Remove the results
-first, or just leave the athlete in place.
+first, or leave the athlete in place.
 
 ## Seed and advance the bracket
 
@@ -84,8 +84,7 @@ quarter-finals pair **1v8, 4v5** (top half) and **2v7, 3v6** (bottom half);
 semi-finals seeded directly pair **1v4, 2v3**.
 
 If a step would overwrite matches that already exist, the app stops and asks you
-to confirm before replacing them. That guard exists so a stray click cannot wipe
-a bracket mid-event — read the dialog before confirming.
+to confirm before replacing them. Read the dialog before confirming.
 
 Matches can also be created and edited by hand on the same page.
 
@@ -168,7 +167,7 @@ competitions they have been granted.
 Revoking is immediate. If that operator has a console open, their connection is
 refused within seconds and they are told why.
 
-The distinction is simple:
+The two roles:
 
 - **ISA timer admin** — sees and operates every competition; can create
   competitions and manage managers.
@@ -185,4 +184,4 @@ The distinction is simple:
 - [ ] Preview / venue screens open and showing the right competition
 - [ ] Overlay links generated and loaded into OBS
       ([Broadcast overlays](./broadcast-overlays.md))
-- [ ] A test round run end to end — the _Test_ round exists for exactly this
+- [ ] A test round run end to end, using the _Test_ round

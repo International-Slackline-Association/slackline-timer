@@ -7,8 +7,8 @@ order: 8
 
 # Freestyle handset reference
 
-Use this page for setup/preflight and troubleshooting. During a live heat, use
-`freestyle-judging.md` for the short operating flow.
+Set up and check the Freestyle handsets here. For running a heat, see
+[Freestyle Highline judging](./freestyle-judging.md).
 
 ## Handset mapping
 
@@ -56,5 +56,5 @@ Typical examples:
 - `last: handset 3 · red -> closed the Reset Athlete 1 dialog (Keep timing)` -> safe close while a question was open.
 - `last: handset 2 · blue -> locked: answer the Reset Athlete 2 question first` -> another modal/question owns input.
 
-Check bindings before the event starts: Start/Stop/End-turn keys on an idle
+Run this check before the event starts: Start/Stop/End-turn keys on an idle
 board can trigger real timer actions.

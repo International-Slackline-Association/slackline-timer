@@ -1,18 +1,17 @@
 # Architecture
 
-Why Slackline Timer is built the way it is, and the data model behind it. This
-is the enduring rationale ported out of the (now-complete) timertimer→AWS
-migration (the original phase-by-phase plan lives in git history). Settled
-decisions with their trade-offs are recorded in [`decisions.md`](./decisions.md).
-The message protocol itself (which message carries what) is the discriminated
-union in [`web/src/app/hooks/useWebSocket.tsx`](../../web/src/app/hooks/useWebSocket.tsx); how those messages become a correct clock
-on every screen is "Timing" and "What an overlay needs to stay in sync" below.
+How Slackline Timer is built and why, and the data model behind it. Settled
+decisions with their trade-offs: [`decisions.md`](./decisions.md). The message
+protocol (which message carries what) is the discriminated union in
+[`web/src/app/hooks/useWebSocket.tsx`](../../web/src/app/hooks/useWebSocket.tsx);
+how those messages become a correct clock on every screen is "Timing" and "What
+an overlay needs to stay in sync" below.
 
 ## The sport, in the app's words
 
 The app's two timer modes are the two ISA competition disciplines of a highline
-event, under shorter in-code names — worth stating once, because the code, the
-rules and the athletes use different words for the same thing:
+event, under shorter in-code names (the code, the rules and the athletes use
+different words for the same thing):
 
 | In the code / UI    | ISA discipline         | What it is                                              |
 | ------------------- | ---------------------- | ------------------------------------------------------- |
@@ -27,7 +26,7 @@ lives in the published manual ([`user/getting-started.md`](../user/getting-start
 ## The two planes
 
 Slackline Timer is a **pure broadcast relay** for live timing plus a **competition
-data plane** for everything persistent. The two are deliberately separate:
+data plane** for everything persistent, kept separate:
 
 ```
 web/ (React SPA, S3 + CloudFront)
@@ -56,8 +55,8 @@ to the panel whose operator physically acted (`decisions.md` 0038).
 ## Timing — how a race time is computed
 
 There is no server clock and no clock-skew handshake (ADR 0021). Every displayed
-time is a **subtraction of two epochs**, and the whole design is about making
-both operands come from the same machine wherever it matters:
+time is a **subtraction of two epochs**, and the design keeps both operands on
+the same machine wherever it matters:
 
 | Lane state   | Displayed value           | Skew                                                                       |
 | ------------ | ------------------------- | -------------------------------------------------------------------------- |
@@ -88,8 +87,7 @@ anchor +0ms   armed   pre-beep cue (short), no lights lit
 ```
 
 The offset table (`PHASE_SCHEDULE` in `app/hooks/useStartSignalTimer.tsx`,
-`GO_OFFSET_MS = 5000`) is the single definition of the sequence. Consequences
-worth knowing:
+`GO_OFFSET_MS = 5000`) is the single definition of the sequence. Consequences:
 
 - **The armed→set1 gap is the delay tolerance.** As long as the seed lands
   anywhere inside those 3 s, every later instant — lights, beeps, and the race
@@ -173,8 +171,8 @@ Two messages sit outside the relayed unions and are never fanned out: the
 keepalive `ping`, and `ack` — a receipt telemetry frame in which each display
 confirms the `start`/`stop`/`reset` it consumed, keyed by that message's own
 epoch plus its page and user-agent. `messageHandler` logs and swallows both. The
-acks exist so CloudWatch can name the consumer a relayed message never reached,
-which is how the missed-stop class of incident gets diagnosed at all.
+acks let CloudWatch name the consumer a relayed message never reached — the only
+way a missed stop can be diagnosed.
 
 Before any DynamoDB call, `messageHandler/frame.ts` admits a frame only if it
 is at most 8192 chars (2048 for `ping`/`ack`/`request_state`), parses to an
@@ -202,25 +200,12 @@ A throwing handler is logged and contained.
 
 ## Why this shape (vs the Phoenix original)
 
-Ported from the Phoenix app `timertimer`, which kept state in a `TimerManager`
-GenServer + SQLite and pushed live refreshes over a `Phoenix.PubSub` `"db"`
-topic. Slackline Timer had only the relay — no persistence, no athletes, no
-results. The migration added the **missing data plane** (HTTP API + a second
-DynamoDB table + S3 photos) and a **read/refresh plane**: a `db_update` WS
-message broadcast server-side so overlays re-fetch live — the analogue of the
-`"db"` PubSub topic.
-
-| Concern       | timertimer                        | Slackline Timer                                |
-| ------------- | --------------------------------- | ---------------------------------------------- |
-| State owner   | `TimerManager` GenServer + SQLite | browser (relay holds none) + DynamoDB for data |
-| Persistence   | Ecto/SQLite                       | DynamoDB single-table (per plane)              |
-| Live refresh  | `Phoenix.PubSub` `"db"` topic     | server-side `db_update` → React Query refetch  |
-| Read surfaces | LiveViews subscribe + render      | React pages consume HTTP + `db_update`         |
-| Photos        | `picture_data` binary blob in DB  | S3 object, CloudFront-signed URL               |
-
-Persistence **extends the existing AWS serverless backend** rather than adding a
-new runtime: a new HTTP API (REST over API Gateway + Lambda) and a new DynamoDB
-table, with the WebSocket relay untouched.
+The data model and the refresh plane are ported from the Phoenix app
+`timertimer`. Persistence runs on the same AWS serverless backend as the relay,
+with no extra runtime: an HTTP API (API Gateway + Lambda), a second DynamoDB
+table and S3 photos, with the WebSocket relay untouched. State lives in the
+browser (the relay holds none) and DynamoDB; overlays re-fetch live on the
+server-side `db_update` broadcast — timertimer's `Phoenix.PubSub` `"db"` topic.
 
 ## Scoping: `compId` = `sessionId`
 
@@ -246,10 +231,10 @@ Lambda authorizer (reusing the relay's `aws-jwt-verify` code) accepting:
    `exp ≤ now + ~10 days`, secret in SSM, carried as a URL query param on
    `/stream/*` → role `reader` (read-only, scoped to its one `compId`).
 
-A native API Gateway Cognito JWT authorizer can't express this — it can only
-assert `authorizationScopes` against a `scope` claim (which an IdToken lacks)
-and cannot check `cognito:groups`; and it can't accept the second credential
-type at all. See [`decisions.md`](./decisions.md).
+A native API Gateway Cognito JWT authorizer can't express this: it only asserts
+`authorizationScopes` against a `scope` claim (which an IdToken lacks), cannot
+check `cognito:groups`, and cannot accept the second credential type
+([`decisions.md`](./decisions.md)).
 
 Enforcement notes: the authorizer passes `{ role, compId, sub?, email? }` as
 context, and shared tested helpers gate every route — `requireCompAccess`
@@ -267,10 +252,8 @@ connection row (ADR 0053). **Read-only WS connections** are
 flagged on the `$connect` row and their sends dropped by `messageHandler`, so a
 leaked overlay token can't inject timer messages — with one exception,
 `request_state`, which only prompts the control panels to re-broadcast what the
-overlay may already read (without it a mid-event joiner could never catch up).
-The relay strips it to a canonical frame, hands it to the read-write panels
-only, and damps it in memory to one per connection per 5 s per container
-(ADR 0050).
+overlay may already read (without it a mid-event joiner could never catch up);
+its relay rules are above (ADR 0050).
 **Revocation** is a `tokenVersion` bump on the competition `META` item,
 instantly invalidating every outstanding token for that competition: HTTP reads
 and future WS `$connect`s fail the version check, and the revoke route also
@@ -292,13 +275,12 @@ A **second** single-table, separate from the relay's connections table.
 | Match       | `COMP#<compId>` | `MATCH#<discipline>#<gender>#<round>#<matchId>` | athlete1Id, athlete2Id, winnerId, optional `roundName` (display-only override; `round` is the functional source)                                                       |
 | Manager     | `COMP#<compId>` | `MANAGER#<sub>`                                 | per-competition ACL grant (ADR 0045): email + grantedBy audit. Reverse adjacency `USER#<sub>` / `COMP#<compId>` lists a manager's comps — the one non-`COMP#` PK       |
 
-Key design rules — these are load-bearing:
+Key design rules:
 
 - **SK fields are immutable.** Editing a Time's `round`/`athleteId` (or a Match's
   `discipline`/`gender`/`round`) is a delete+put via `TransactWriteItems`; plain
-  attribute edits (`timeMs`, `winnerId`, …) are normal updates. The CRUD Lambdas
-  are built for this.
-- **Referential integrity is on us** — DynamoDB has no FKs. Deleting an athlete
+  attribute edits (`timeMs`, `winnerId`, …) are normal updates.
+- **Referential integrity is application-side** — DynamoDB has no FKs. Deleting an athlete
   with Times/Matches/Scores is **blocked** with a clear error (a strongly
   consistent `begins_with` existence check), never cascaded. A Match's
   `winnerId` must be one of its two (distinct) athletes; a Time's or Score's
@@ -328,7 +310,7 @@ Key design rules — these are load-bearing:
   untouched. The rankings overlay marks a genuine dead heat (athletes sharing the
   **displayed** result after tiebreaks) with a shared `=`-prefixed rank and the
   standard skip numbering (`=1, =1, =1, 4`).
-- **Round enums (preserved exactly).** Match rounds =
+- **Round enums.** Match rounds =
   `[test, qualification, quarter, half, small_final, final]`; Time rounds = same
   **plus** `training`. Not interchangeable. Enums are **duplicated** web↔server
   (no npm workspaces) and guarded by parity tests — silent drift here corrupts
@@ -339,7 +321,7 @@ Key design rules — these are load-bearing:
   Score keeps its real components but ranks with a `-Infinity` key, so it sorts
   below a genuine `0.0` while staying in the field — and renders `"DNF"`. Both
   distinguish attempted-and-failed (present, last) from no-attempt (excluded by
-  the inner join). See DECISIONS 0012.
+  the inner join) (ADR 0012).
 
 ## Photos — S3 + CloudFront signed URLs, never public
 
@@ -361,15 +343,15 @@ boundary)` (`computePhotoUrlExpiry`), so URLs are byte-stable within a window an
 cache, yet a leaked one dies within a day. Reads re-mint them; every
 photo-carrying query (athletes, rankings, standings, combined) re-fetches every
 3 h, hidden tabs included, so an idle overlay or admin tab never shows an
-expired photo. After the event every
-URL dies at the edge automatically — the "archived" state needs no cleanup job.
+expired photo. After the event every URL dies at the edge — the "archived"
+state needs no cleanup job.
 Listing never ships bytes; signing is a cheap local RSA op, no S3 round-trip.
 
 ## Live refresh — server-side `db_update`
 
 Every write Lambda broadcasts `{ type: 'db_update', sessionId: compId,
 data: { entity, action, id } }` into the relay room via `core/broadcast.ts`
-(the relay fan-out extracted for reuse). Clients invalidate the matching React
+(the shared relay fan-out). Clients invalidate the matching React
 Query keys. Emitting **server-side** makes the refresh a guarantee, not a client
 courtesy — a browser-fired message would be lost if the tab died between write
 and send, leaving overlays stale mid-broadcast.
@@ -385,9 +367,8 @@ and send, leaving overlays stale mid-broadcast.
    single small competition, not for large datasets.
 4. **Type duplication across packages** — no workspaces, so web and server each
    carry the entity types/enums; the parity tests are the only guard.
-5. **No server-authoritative timing** — we did not port timertimer's
-   server-side timer, and the original `sync_time_request`/`response` clock-skew
-   handshake was found inert and removed (ADR 0021). Timing stays browser-local:
+5. **No server-authoritative timing** and no clock-skew handshake (ADR 0021).
+   Timing stays browser-local:
    the shared start schedule (see "Timing") removes relay latency from the
    equation, but **machine clock skew is not corrected** — a _running_ lane on a
    badly-set machine shows a slightly wrong elapsed until the operator's stop

@@ -1,7 +1,6 @@
 # TELEMETRY — Design System Specification
 
-> The canonical design system for the slackline speed-competition race-timer web app.
-> Audience: designers and developers. Status: authoritative. Do not change token values without updating this document.
+> The design system for the slackline speed-competition race-timer web app. A token value change updates this document too.
 
 ---
 
@@ -60,7 +59,7 @@ Text variants (`runningText` `#0B6B65`, `goText` `#1F7A40`, `setText` `#8F5E12`)
 
 Bright variants (`runningBright` `#45E5D8`, `setBright` `#FFC75E`, `stopBright` `#FF9B82`) are the same hues stepped up as **text accents on dark grounds** — the athlete display's `void` ground and its over-footage stream twin, where the base hues fall to ~3–4:1 as text. They hold ~7:1 on `void` (teal/amber) and 5.4:1 for the red family (its ceiling before the hue reads pink). Use them for caption-weight state text (the "TIME" expiry caption, the best-trick turn highlight, the on-deck arrow); secondary greys use `ink.faint` (`ink.hi` is byte-identical to `void`). Only states that actually paint on dark grounds carry a Bright, mirroring the Dim precedent.
 
-**Hero numerals on dark grounds do not take state hues at all.** Even the bright tier caps at ~5:1 for red — short of what a distant, sunlit venue screen needs. The digits stay white (`ink.onBrand`, 11:1 — the contrast ceiling) and the state moves to a **stroked frame** around the clock — stroke only, **never a fill/tint inside the frame**, which would lighten the ground exactly behind the digits and eat the white-on-void contrast the frame exists to protect. The frame tiers by **luminance and weight**, because distance vision separates brightness and shape, not hue (base teal and `idle` grey are near-identical in luminance and read alike from far): **idle** = the dim `idle` grey stroke, thin; a **counting** clock (running / break) = the `*Bright` stroke with **wide left/right strokes** (`0.50em` of the numeral) — a weight cue that reads at distance; **expired** = `stopBright` stroke, thin (resolved, not live). Weight goes to the sides only: top/bottom keep the thin `0.125em` broadcast stroke, so the frame never grows toward the name row above and paints no light near it (a glow was tried and rejected for exactly that bleed). Standalone resolution text ("Battle Over") uses the DNF-badge language instead: solid `stop` fill, `ink.onBrand` caps, pill radius.
+**Hero numerals on dark grounds do not take state hues at all.** Even the bright tier caps at ~5:1 for red — short of what a distant, sunlit venue screen needs. The digits stay white (`ink.onBrand`, 11:1 — the contrast ceiling) and the state moves to a **stroked frame** around the clock — stroke only, **never a fill/tint inside the frame**, which would lighten the ground exactly behind the digits and eat the white-on-void contrast the frame exists to protect. The frame tiers by **luminance and weight**, because distance vision separates brightness and shape, not hue (base teal and `idle` grey are near-identical in luminance and read alike from far): **idle** = the dim `idle` grey stroke, thin; a **counting** clock (running / break) = the `*Bright` stroke with **wide left/right strokes** (`0.50em` of the numeral) — a weight cue that reads at distance; **expired** = `stopBright` stroke, thin (resolved, not live). Weight goes to the sides only: top/bottom keep the thin `0.125em` broadcast stroke, so the frame never grows toward the name row above and paints no light near it (which rules out a glow: it bleeds there). Standalone resolution text ("Battle Over") uses the DNF-badge language instead: solid `stop` fill, `ink.onBrand` caps, pill radius.
 
 ### Specific renderings
 
@@ -71,7 +70,7 @@ Bright variants (`runningBright` `#45E5D8`, `setBright` `#FFC75E`, `stopBright` 
 - **DNF** — the sentinel value `3_355_550` is **never rendered as a number**. It renders as a compact **`DNF`** badge (`stop` fill with `ink.onBrand` text, or `stop` text, pill radius).
 - **Idle / not-started** — neutral `idle` gray. Distinct from `stop` so "nothing yet" never reads as "fault."
 
-> Rule: a state color may only express its state. Do not reuse `set`/`running`/`go`/`stop` for decoration, links, or hover states. (Note: `running` and the brand `teal` share a hex but live in different token namespaces — running is the timing state, teal is identity.)
+> Rule: a state color may only express its state. Do not reuse `set`/`running`/`go`/`stop` for decoration, links, or hover states. `running` and the brand `teal` share a hex but live in different token namespaces — running is the timing state, teal is identity.
 
 ---
 
@@ -152,10 +151,9 @@ exception: it needs a heavier edge to read at venue distance and carries its own
 **10px** `PANEL_EDGE` in `Stream/Competitor.tsx`, decoupled from the shared token
 (ADR 0029 §1). See §7.
 
-**Two-tier colour language (NOT all text white).** The overlay text colour is _not_
-the white that compositing the transparent source art on black makes it look — the
-full-colour refs show two tiers, and the `overlay.*` group names each so overlay code
-never falls back to an ISA `ink`/`common.white` default:
+**Two-tier colour language (NOT all text white).** Overlay text runs in two tiers,
+and the `overlay.*` group names each so overlay code never falls back to an ISA
+`ink`/`common.white` default:
 
 1. **Structural marks are white** — section labels (`SEMI FINALS`, `FINALS`,
    `{GENDER}'S {DISCIPLINE}`, `WINNER`), the `VS` glyph, bracket connector lines, and
@@ -171,9 +169,9 @@ holding a value is a filled plate (`plateFilled` + `nameInk`, footage shadow
 off), an unrun slot stays the art's translucent `plateName` box with its white
 stroke. The `TOTAL` box (solid `nameInk`) and the `CONTROL PENALTY` box (solid
 `race.stop`) are the unconditional exceptions — a saturated ground that already
-carries white numerals. The penalty box is drawn solid in **both** homes even
-though one LAAX art washes it at ~28% alpha: legibility over bright footage wins
-over matching that one file.
+carries white numerals. The penalty box is solid in **both** homes, though one
+LAAX art washes it at ~28% alpha: legibility over bright footage outranks that
+one file.
 
 A **DNF** on any white plate — a names-cut row, a VS run cell, a profile or SVO
 card result — is a race-state word, not a value: it inks in `race.stopDim`
@@ -208,11 +206,10 @@ footage shadow.
 | `overlayArt.nameTracking`    | `0.01em`                  | Athlete names and initials on every plate and card                                                            |
 | `overlayArt.flagKeyline`     | `inset 0 0 0 1px #231f20` | Hairline over every plate flag, so a white-field flag reads as a bounded block on a white plate               |
 
-All three translucent-white alphas are measured in the art (the plate-opacity
-audit): every profile-language file (`Profile top 4`, `Profile Brackets`, `vs`)
-fills its boxes at `opacity .3`, every names-language file (`Names top 4/8`,
-`Name Brackets`) at `.35`, and the VS stat-row bands at `.48` — so the split is
-the art's, not a drift.
+All three translucent-white alphas are measured in the art: every
+profile-language file (`Profile top 4`, `Profile Brackets`, `vs`) fills its
+boxes at `opacity .3`, every names-language file (`Names top 4/8`,
+`Name Brackets`) at `.35`, and the VS stat-row bands at `.48`.
 
 On a solid chroma ground (`?bg=key`/`magenta`/`green`/`blue`) the three
 translucent fills flatten to opaque neutrals — the same alpha over `surface.void`
@@ -259,11 +256,11 @@ blank clock on air. Loaded weights: JetBrains Mono `300–700`, Oswald `300–70
 Saira `400–700`, Saira Condensed `300/500/600/700/800`. Oswald ships no `800`,
 so a `fontWeight: 800` on the display face silently resolves back to `700`.
 
-The display face is **`Oswald`**, the free stand-in for the LAAX art's commercial
-`Placard Next` (Oswald `500` ≈ `PlacardNext-Medium`; `700` covers the art's Black
-weight). `Saira Condensed` stays in the stack as the loaded fallback.
+The display face **`Oswald`** stands in for the LAAX art's commercial
+`Placard Next` (§7 "Type substitution"). `Saira Condensed` stays in the stack as
+the loaded fallback.
 
-The numeral face **must be a true monospace** — see the fixed-width-digit rule below for why this is non-negotiable. `JetBrains Mono` is the chosen face: a genuine monospace (so every digit shares one advance width by construction), freely licensed, with a tall x-height that holds legibility at distance and on compressed video, and clearly disambiguated glyphs (dotted zero). Any swap must preserve the true-monospace property.
+The numeral face **must be a true monospace** (the fixed-width-digit rule). `JetBrains Mono`: every digit shares one advance width by construction, freely licensed, a tall x-height that holds legibility at distance and on compressed video, and disambiguated glyphs (dotted zero). Any swap must preserve the true-monospace property.
 
 ### The fixed-width-digit rule (non-negotiable)
 
@@ -273,13 +270,13 @@ This is the single hardest constraint on the numeral face. The hero timer ticks 
 
 There are two ways a font can guarantee equal-width digits, in order of robustness:
 
-1. **A true monospace face (preferred for the numeral role).** Every glyph — including each digit — shares one fixed advance by construction. The width is intrinsic to the font, so it holds even mid-load, under font fallback, and regardless of CSS feature support. This is why the **numeral** family (§ Type families) must be monospaced, not merely tabular-capable.
+1. **A true monospace face (preferred for the numeral role).** Every glyph — including each digit — shares one fixed advance by construction. The width is intrinsic to the font, so it holds even mid-load, under font fallback, and regardless of CSS feature support. This is why the **numeral** face must be monospaced, not merely tabular-capable.
 2. **`font-variant-numeric: tabular-nums` on a proportional face.** Switches the font's digits to its tabular figure set so digit columns align. Correct and sufficient for leaderboard/table numbers in the **Display**/**Body** faces — but it depends on the chosen face actually shipping tabular figures and on the feature surviving fallback, so it is the second-best guarantee and never the choice for the hero timer.
 
 **Rules:**
 
 - The hero/race timer and any actively-ticking value use the **monospace numeral face**. Do not substitute a proportional font here, even with `tabular-nums`.
-- **Always** also set `font-variant-numeric: tabular-nums` explicitly, even on the monospace face — it's free insurance if the face ever falls back.
+- **Always** also set `font-variant-numeric: tabular-nums` explicitly, even on the monospace face — it holds if the face falls back.
 - The fallback stack must stay **all-monospace** (`ui-monospace, monospace`) so a load failure degrades to another fixed-width font, never a proportional one — a proportional fallback is exactly what produces the flicker.
 - Leaderboard times, ranks, and table numerics that are _not_ live-ticking may use a tabular-capable Display/Body face with `tabular-nums`, but the monospace numeral face is still preferred wherever columns of numbers must align.
 
@@ -568,28 +565,9 @@ The marquee matchup component. Two athletes mirrored around a central `orange` *
 
 Overlays composite over **arbitrary live video** in OBS Studio (or similar). They cannot assume a background and paint none by default (rule 1).
 
-> **Plate treatment (LAAX broadcast set) — CURRENT.** This is the recipe the shipped
-> `/stream/*` overlays use; the slate-scrim recipe below it is the **superseded** earlier
-> approach, kept for the contrast rationale (rules 4–6 on per-text protection still apply).
-> The current set uses a
-> lighter recipe than the slate scrim below: a transparent canvas with
-> **solid white-stroked, translucent plates** (`overlay.stroke` at
-> `overlayArt.strokeWidth` — `6px` @1080p — over `overlay.plate` 30% /
-> `overlay.plateName` 35% white, see §3),
-> heavy condensed white caps (`fonts.display`, tracked tight with
-> `overlayArt.headingTracking`) for section labels, and `fonts.numerals` for
-> times/scores/rank numbers. A composition may sit on the full-bleed
-> `overlay.backdrop` dim (the LAAX "60% Black" layer) instead of per-text scrims.
-> Plates have **sharp corners** (no radius) and rely on the white stroke +
-> per-text shadow for legibility, not a slate fill. Winner edge → `go`,
-> loser/DNF → `stop` — the loser edge only on the decided VS head-to-head
-> (`Plate loser`); the bracket's eliminated boxes keep the white edge as their dim.
-
-> **The light-app / slate-overlay split (superseded — see the LAAX plate treatment above).** The app theme is **light** (white cards on a near-white canvas), but broadcast overlays **invert to the slate (`void` `#333C4E`) ground** — a light UI cannot sit legibly over live video. Overlays are the one place the deepest tone becomes the dominant surface. The recipe: **slate scrim + teal identity edge + white text (`ink.onBrand`) + per-text shadow + title-safe inset.** Do not reuse the light page surfaces here.
-
 1. **Background mode (`?bg=`).** The overlay root paints **no** background by default — only the graphic elements paint (the fail-safe-blank baseline), and the foreground layers are identical in every mode except that a chroma ground flattens the translucent plates to opaque neutrals. The mode table, the chroma choice, and the capture pipeline are owned by [`../broadcast-overlays.md`](../broadcast-overlays.md).
-2. **Slate scrim, not light surfaces.** Each block sits on a `void`/slate semi-transparent scrim, **not** the light `panel`/`canvas` surfaces.
-3. **Teal identity edge.** A `teal` accent edge/keyline marks the graphic as ISA-branded over the slate scrim.
+2. **Plates, not light surfaces.** A light UI cannot sit legibly over live video, so overlays never reuse the light `panel`/`canvas` surfaces. Blocks are **solid white-stroked, translucent plates** (`overlay.stroke` at `overlayArt.strokeWidth` — `6px` @1080p — over `overlay.plate` 30% / `overlay.plateName` 35% white, see §3) with **sharp corners** (no radius); legibility comes from the white stroke + per-text shadow, not a slate fill. A composition may sit on the full-bleed `overlay.backdrop` dim (the LAAX "60% Black" layer) instead of per-text scrims.
+3. **Type and resolution edges.** Section labels are heavy condensed white caps (`fonts.display`, tracked tight with `overlayArt.headingTracking`); times, scores and rank numbers use `fonts.numerals`. Winner edge → `go`, loser/DNF → `stop` — the loser edge only on the decided VS head-to-head (`Plate loser`); the bracket's eliminated boxes keep the white edge as their dim.
 4. **Per-text protection.** Every text/numeral element carries its **own** slate scrim backing **or** a text-shadow so it survives over bright, busy, or light video. Never rely on the global background.
 5. **Title-safe margins.** Inset all content **~5–10%** from every edge. Nothing critical in the outer 5%.
 6. **White text + shadow is the contrast workhorse.** `ink.onBrand` (`#FFFFFF`) with a heavy dark drop-shadow reads over almost any footage. Use state colors for accents and resolution, but the readable mass stays white-on-shadow.
@@ -604,7 +582,6 @@ Overlays composite over **arbitrary live video** in OBS Studio (or similar). The
 }
 .tl-overlay-scrim {
   background: var(--tl-overlay-scrim); /* void / slate legibility backing */
-  border-left: 3px solid var(--tl-teal); /* teal identity edge */
   border-radius: var(--tl-radius-md);
 }
 ```
@@ -612,41 +589,36 @@ Overlays composite over **arbitrary live video** in OBS Studio (or similar). The
 ### Athlete flag art has two fidelity tiers
 
 The `AthleteCard` foot strip is the one surface whose ~10:1 band takes flag art
-drawn **for** that rectangle, and that art comes from two places. The
-distinction is not cosmetic — one tier is the client's own design, the other is
-our reconstruction of it — so it is modelled explicitly rather than merged into
-one table:
+drawn **for** that rectangle, and that art comes from two places — the client's
+own design and a reconstruction of it — modelled as separate tiers:
 
 | Tier          | Origin                                                                   |
 | ------------- | ------------------------------------------------------------------------ |
 | **delivered** | the event **designer's** own art, lifted from the delivered card masters |
 | **rebuilt**   | **reconstructed by an LLM** for nations the designer never delivered     |
 
-`app/pages/Stream/flags/wide/` owns this, including the precedence
-(delivered always wins) and the rule that the two tiers stay disjoint. Its
-`index.ts` is the source of truth — read it rather than restating it here. Two
-consequences for design work: a nation in the **rebuilt** tier is a best-effort
-match, not a signed-off asset, so judge it more sceptically on air; and a nation
-in neither tier deliberately falls back to the undistorted flag-icons flag on
-its edge colour rather than to a stretched approximation.
+`app/pages/Stream/flags/wide/index.ts` is the source of truth, including the
+precedence (delivered always wins) and the rule that the two tiers stay
+disjoint. For design work: a nation in the **rebuilt** tier is a best-effort
+match, not a signed-off asset, so judge it more sceptically on air; a nation in
+neither tier falls back to the undistorted flag-icons flag on its edge colour,
+never a stretched approximation.
 
 ### Overlay reference geometry (the LAAX 2026 master art)
 
-**Provenance — read this first.** The `/stream/*` overlays were originally built
-and signed off against **client-delivered LAAX 2026 master art**: vector masters
-for the bracket, VS, rankings and freestyle score-card compositions, per-athlete
-card and name-strip raster masters, and a set of dark-composited reference
-composites used for the visual signoff. **That art is not part of this
-repository** — it is the event client's material and was never redistributed
-here. Code comments across `app/pages/Stream/`, `app/pages/Admin/` and
-`app/util/bracket.ts` cite master filenames (`LAAX 2026_vs speed.svg`,
-`Profiles_W_*.png`, …) purely as **provenance labels**: they name where a number
-came from, not a file you can open.
+The `/stream/*` overlays are measured off **client-delivered LAAX 2026 master
+art**: vector masters for the bracket, VS, rankings and freestyle score-card
+compositions, per-athlete card and name-strip raster masters, and
+dark-composited reference composites for visual signoff. **That art is not in
+this repository** — it is the event client's material. Master filenames cited in
+code comments across `app/pages/Stream/`, `app/pages/Admin/` and
+`app/util/bracket.ts` (`LAAX 2026_vs speed.svg`, `Profiles_W_*.png`, …) name
+where a number came from, not a file you can open.
 
-This section is consequently the surviving measurement record. It exists so the
-overlay geometry can be verified, re-derived or deliberately changed from this
-document alone. **The code is the implementation of record** — where a number
-here and a number in code disagree, the code wins and this table is stale.
+The tables below are the measurement record, enough to verify, re-derive or
+change the overlay geometry without the art. **The code is the implementation
+of record** — where a number here and a number in code disagree, the code wins
+and the table is stale.
 
 **The reference frame.** Every metric below is **px on a 1920×1080 frame** — the
 resolution OBS captures at. `app/util/overlayScale.ts` carries them to any
@@ -675,7 +647,7 @@ Next** and value numerals in **Montserrat Bold**; the app substitutes `Oswald`
 (500 ≈ PlacardNext-Medium, 700 ≈ the Black weight) and the house numeral face
 (`fonts.numerals`). Display cap height is ≈ **0.72em**, the constant behind every
 "caps as a share of the box" derivation below. Oswald runs **wider** than Placard
-Next — the source of the deliberate deviations listed at the end.
+Next — the source of several "Deliberate deviations from the masters".
 
 #### Name bracket — `bracket.ts` `nameTreeLayout`, `PlayoffBracket.tsx`
 
@@ -734,7 +706,7 @@ frame-relative (`refVh`) like the name tree's, so both variants' line systems
 scale identically away from 1080p.
 
 **Both trees are re-centred before render** (`recentreTree`). The masters were
-framed with an empty top quarter (an event-logo slot that no longer exists) and
+framed with an empty top quarter (an event-logo slot the overlays don't use) and
 captions running into the bottom 1.5%, so the measured geometry hangs
 bottom-heavy and breaks the 5% title-safe rule (rule 5 above). The re-centre
 shifts the whole tree — boxes, label bands, connector coordinates — so its
@@ -746,18 +718,18 @@ encodes untouched.
 The composition is a centred row:
 `[stats table] [photo card] VS [photo card] [stats table]`.
 
-| Metric                                  | Reference px                                                                                                                              |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Portrait panel (the `Competitor` frame) | 298.81 × 498.02                                                                                                                           |
-| Gap between the two cards               | 176.19, holding the VS glyph at 109.98                                                                                                    |
-| Left stats table → left card            | 67.06                                                                                                                                     |
-| Right card → right stats table          | 61.03                                                                                                                                     |
-| Panel edge stroke                       | 10 @1080p — heavier than the shared `overlayArt.strokeWidth` (6) on purpose: at venue distance the big lower-third frame needs the weight |
-| Stats table width / cell stroke         | 400 / ~5                                                                                                                                  |
-| Stat row height / pitch                 | 57 / 70 (gap 13)                                                                                                                          |
-| Speed value box                         | 233.96 × 56.79; value 36.44, label 32                                                                                                     |
-| Freestyle component box                 | 166.88 × 56.79; value 36.44, label 32, CONTROL PENALTY label 25 (the master shrinks it so the long label fits)                            |
-| Freestyle TOTAL box                     | 194.82 × 86.39, 10.59 below the last component row; value 40, label 62.61                                                                 |
+| Metric                                  | Reference px                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Portrait panel (the `Competitor` frame) | 298.81 × 498.02                                                                                                                |
+| Gap between the two cards               | 176.19, holding the VS glyph at 109.98                                                                                         |
+| Left stats table → left card            | 67.06                                                                                                                          |
+| Right card → right stats table          | 61.03                                                                                                                          |
+| Panel edge stroke                       | 10 @1080p — heavier than the shared `overlayArt.strokeWidth` (6): at venue distance the big lower-third frame needs the weight |
+| Stats table width / cell stroke         | 400 / ~5                                                                                                                       |
+| Stat row height / pitch                 | 57 / 70 (gap 13)                                                                                                               |
+| Speed value box                         | 233.96 × 56.79; value 36.44, label 32                                                                                          |
+| Freestyle component box                 | 166.88 × 56.79; value 36.44, label 32, CONTROL PENALTY label 25 (the master shrinks it so the long label fits)                 |
+| Freestyle TOTAL box                     | 194.82 × 86.39, 10.59 below the last component row; value 40, label 62.61                                                      |
 
 The rounds-summary pair reuses the frame at **half** the card gap (88.095,
 `VS_ART.vsGap / 2`) — no VS glyph between them, but enough ground for the 10px
@@ -828,7 +800,7 @@ header **70.07**, and **14.4** from the last header baseline (280.63) to the
 first row top (295.06).
 
 Column widths and the gap from the previous box's right edge — the master's
-inter-column gaps are **deliberately irregular**, so each column carries its own:
+inter-column gaps are **irregular**, so each column carries its own:
 
 | Column           | Gap   | Width  |
 | ---------------- | ----- | ------ |
@@ -891,14 +863,14 @@ bulbs, px).
 
 #### Deliberate deviations from the masters
 
-Each of these is a measured value the code **knowingly** does not follow:
+Measured values the code does not follow:
 
-- **Shared plate stroke is 6px, not the masters' 9.** 9px clotted the dense
-  bracket boxes. The heavier weight survives only where it is needed: the
+- **Shared plate stroke is 6px, not the masters' 9.** 9px clots the dense
+  bracket boxes. The heavier weight stays only where it is needed: the
   `Competitor` panel edge (10 @1080p) and the profile-rankings cards (9).
 - **The profile bracket's SMALL FINALS caption is one line, not two.** The master
   wedges two lines into the pair's 94.94px gap; Oswald runs wider than Placard
-  Next and collided with the card frames (boxes paint over labels), so it renders
+  Next and collides with the card frames (boxes paint over labels), so it renders
   as a single line under the pair, in the region the tree keeps clear, at the
   master's size. Singular ("SMALL FINAL") per `roundLabel`'s vocabulary.
 - **The CONTROL PENALTY box is drawn solid.** The master washes it at ~28% alpha;
@@ -911,10 +883,9 @@ Each of these is a measured value the code **knowingly** does not follow:
   every other box keeps the master's x, and the recentre runs on what is left.
   The name tree is also shifted horizontally onto the canvas centre (it would
   otherwise hug the right edge); the mirrored profile tree is already centred.
-- **The `compact` bracket variant does not exist.** The delivered masters cover
-  Profile and Name brackets only; the owner's condition for keeping a compact
-  variant was that SVG source art exist for it, so it was removed rather than
-  invented — [`decisions.md` 0041](../decisions.md).
+- **There is no `compact` bracket variant.** The masters cover Profile and Name
+  brackets only, and a variant requires SVG source art —
+  [`decisions.md` 0041](../decisions.md).
 
 ---
 
@@ -933,19 +904,19 @@ Motion is **state-driven, never decorative.** It communicates what just happened
 
 Tokens have a single source of truth, exposed in two forms so both MUI and non-MUI (overlay/preview) surfaces consume the same values.
 
-| File                                       | Purpose                                                                                                                                                                                                                                           |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `web/src/app/theme/tokens.ts`              | TypeScript token objects — the canonical values (now **light / ISA-branded**). Imported by the MUI theme and any TS that needs raw tokens.                                                                                                        |
-| `web/src/app/theme/tokens.css`             | The same values as **CSS custom properties**, prefix **`--tl-`** (e.g. `--tl-teal`, `--tl-bg-panel`, `--tl-radius-lg`; surface colors carry a `--tl-bg-*` sub-prefix). Consumed by non-MUI surfaces.                                              |
-| `web/src/app/theme/theme.ts`               | `telemetryTheme` (MUI, now **`palette.mode: 'light'`**). Maps tokens onto MUI's palette/typography/shape/components: `primary` = teal, `secondary` = orange, `success` = go, `warning` = set, `error` = stop. MUI surfaces inherit automatically. |
-| `doc/dev/design-system/index.html`         | Live visual reference — renders the tokens and components for eyeballing. Keeps its **own** hand-mirrored `--tl-*` subset under the tokens.css names (plus the `tl-chroma-ground` flatten), pinned value-for-value by `tokens.parity.test.ts`.    |
-| `doc/dev/design-system/component-layer.md` | Companion spec for the **component** layer ("micro templates") that renders this look — which recurring concepts get a shared component, and the rules governing them (ADR 0034).                                                                 |
+| File                                       | Purpose                                                                                                                                                                                                                                        |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/src/app/theme/tokens.ts`              | TypeScript token objects — the canonical values. Imported by the MUI theme and any TS that needs raw tokens.                                                                                                                                   |
+| `web/src/app/theme/tokens.css`             | The same values as **CSS custom properties**, prefix **`--tl-`** (e.g. `--tl-teal`, `--tl-bg-panel`, `--tl-radius-lg`; surface colors carry a `--tl-bg-*` sub-prefix). Consumed by non-MUI surfaces.                                           |
+| `web/src/app/theme/theme.ts`               | `telemetryTheme` (MUI, `palette.mode: 'light'`). Maps tokens onto MUI's palette/typography/shape/components: `primary` = teal, `secondary` = orange, `success` = go, `warning` = set, `error` = stop. MUI surfaces inherit automatically.      |
+| `doc/dev/design-system/index.html`         | Live visual reference — renders the tokens and components for eyeballing. Keeps its **own** hand-mirrored `--tl-*` subset under the tokens.css names (plus the `tl-chroma-ground` flatten), pinned value-for-value by `tokens.parity.test.ts`. |
+| `doc/dev/design-system/component-layer.md` | Companion spec for the **component** layer ("micro templates") that renders this look — which recurring concepts get a shared component, and the rules governing them (ADR 0034).                                                              |
 
 Guidelines:
 
 - **MUI surfaces** (admin, controls, most app chrome) get styling for free via `telemetryTheme`. Reach for `theme.palette` / `sx`, not hardcoded hex.
 - **Non-MUI surfaces** (overlays, preview, the playoff bracket SVG/canvas) consume the `--tl-*` CSS variables so they share the exact same palette without importing the MUI theme.
-- Keep `tokens.ts` and `tokens.css` in lockstep — they must encode identical values. A parity test (`web/test/app/theme/tokens.parity.test.ts`, mirroring the round-enum guard) asserts every `colors.*`, `fonts.*`, and `overlayArt.*` token has a matching `--tl-*` var with an equal value; a new token is a deliberate addition to its mapping table.
+- Keep `tokens.ts` and `tokens.css` in lockstep — they must encode identical values. A parity test (`web/test/app/theme/tokens.parity.test.ts`, mirroring the round-enum guard) asserts every `colors.*`, `fonts.*`, and `overlayArt.*` token has a matching `--tl-*` var with an equal value; a new token needs an entry in its mapping table.
 - Never inline a raw colour (hex, `rgb()`/`rgba()`, `hsl()`/`hsla()`) anywhere under `web/src/app/` outside `app/theme/`, where the tokens are defined. If a value isn't in the tokens, it doesn't exist yet — add it here first. The one exemption is **real-world reference colours** that must match a physical object rather than the palette: the Buzz! handset swatches (`util/buzzer.ts`) and the national-flag art under `pages/Stream/flags/`. Tokenising them would let a palette retune drift them off the thing they depict. `web/test/app/noRawColour.test.ts` enforces both halves: any other file with a raw colour in code (comments are not scanned) fails, and an exempted file that no longer holds one fails as a stale exemption.
 - Raw px lengths follow the same rule. `noRawColour.test.ts` ("app/ px lengths") fails a quoted px literal (bar the allowlisted `1px` hairlines), numeric `sx` geometry and any `${…}px` template, and its `RAW_PX_DEBT` ledger is empty, so a new one has no budget. A template passes only over a `tokens.ts` scale member (`radii`, `strokes`, `space`, `deskRails`, `controlTargets`, `fieldWidths`, `OVERLAY_NAME_STRIP`, a `boardGeometry` path), a `.toFixed(2)` length measured at runtime, the `?sideMargin` / `?bottomMargin` producer knobs (raw output px by contract), or the three `PANEL_PX` clock-frame strokes `util/countdownSkin.ts` owns (pinned by `countdownSkin.test`). A new length goes into one of those scales first.
 
@@ -1020,17 +991,6 @@ Every other viewport switch in `app/` is a `theme.breakpoints` key; `noRawColour
 
 ## 10. Adoption / Migration Path
 
-Roll out by identity priority, not all at once.
-
-1. **Theme provider first.** Wrapping the app in `telemetryTheme` restyles **all MUI surfaces immediately** — admin, forms, tables, buttons inherit the light, ISA-branded TELEMETRY look for free. This is the cheapest, highest-coverage step.
-2. **High-identity surfaces get bespoke treatment first.** Hand-craft these against the tokens, in roughly this order:
-   - Hero **timer** numeral
-   - **Start-light tree**
-   - **Preview** page
-   - **Broadcast overlays**
-   - **Playoff bracket**
-   - **Rankings / leaderboard**
-     These are what spectators and broadcasters see; they justify per-pixel attention.
-3. **Admin CRUD migrates opportunistically.** It already inherits the theme from step 1, so it looks correct. Polish individual admin screens (track-curve cards, tabular numeric columns, DNF badges) as they're touched — no big-bang rewrite required.
-
-> Net effect: the whole app looks like TELEMETRY the moment the theme provider lands; the surfaces that matter most for the broadcast experience get the deepest craft, and the long tail of CRUD catches up over time.
+1. **Theme provider.** `telemetryTheme` styles **every MUI surface** — admin, forms, tables, buttons inherit the TELEMETRY look without per-component work.
+2. **High-identity surfaces are hand-crafted against the tokens:** the hero **timer** numeral, the **start-light tree**, the **preview** page, **broadcast overlays**, the **playoff bracket**, **rankings / leaderboard**. These are what spectators and broadcasters see; they get per-pixel attention.
+3. **Admin CRUD polishes opportunistically.** It already inherits the theme; individual admin screens pick up track-curve cards, tabular numeric columns and DNF badges as they're touched — no big-bang rewrite.
