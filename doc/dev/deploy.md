@@ -1,9 +1,8 @@
 # deploy.md — shipping Slackline Timer to AWS
 
-The runnable checklist for deploying to prod. Architecture rationale lives in
-[`architecture.md`](./architecture.md); what is currently owed is
-`@work/status.md` §2 "Deploy queue" — this file is the _how_, STATUS is
-the _what's-left_. Local dev needs no AWS account; see
+The runnable checklist for deploying to prod. Architecture:
+[`architecture.md`](./architecture.md); what is currently owed:
+`@work/status.md` §2 "Deploy queue". Local dev needs no AWS account:
 [`local-dev.md`](./local-dev.md).
 
 The app deploys in **two halves that must ship together**:
@@ -15,15 +14,14 @@ The app deploys in **two halves that must ship together**:
 | **billing**   | AWS CDK (TypeScript) | `cdk deploy slackline-timer-v1-billing` | `slackline-timer-v1-billing` (**us-east-1**): monthly Budget + `EstimatedCharges` alarm → SNS email; the CloudFront-scoped WAF WebACL (default-OFF) |
 
 The **backend** (CDK stack) is pinned to **`eu-central-2` / `prod`**
-(`server/infra/app.ts`). Two things deliberately stay in **`eu-central-1`**: the
-shared ISA **Cognito** pool (verified cross-region) and the **web frontend**
-S3 + CloudFront. A **third** stack, `slackline-timer-v1-billing`, is pinned to
-**`us-east-1`** — the only region publishing the `AWS/Billing EstimatedCharges`
-metric and the only region a CloudFront-scoped WAF WebACL can live in. It is
-independent of the app deploy (deploy it once, whenever). So the region split is
-**three-way**: `eu-central-2` (backend + SSM + its bootstrap), `eu-central-1`
-(web + Cognito), `us-east-1` (billing + CloudFront WAF). Regional CLI flags below
-differ by resource accordingly.
+(`server/infra/app.ts`). The shared ISA **Cognito** pool (verified cross-region)
+and the **web frontend** S3 + CloudFront stay in **`eu-central-1`**. The
+billing stack is pinned to **`us-east-1`** — the only region publishing the
+`AWS/Billing EstimatedCharges` metric and the only region a CloudFront-scoped
+WAF WebACL can live in; it deploys independently of the app (once, whenever).
+The split is three-way — `eu-central-2` (backend + SSM + its bootstrap),
+`eu-central-1` (web + Cognito), `us-east-1` (billing + CloudFront WAF) — and
+the regional CLI flags below follow it.
 
 > **Prerequisite:** `eu-central-2` (Zurich) is an **opt-in region** — it must be
 > enabled on the account before anything can deploy there:
@@ -35,8 +33,8 @@ differ by resource accordingly.
 > [`.env.deploy.example`](../../.env.deploy.example) and fill in `AWS_PROFILE`,
 > `AWS_ACCOUNT_ID` and `BILLING_ALERT_EMAIL` (the billing stack and the backend's
 > ops alarms both subscribe it), plus the optional `WEB_ORIGIN` once the web
-> stack exists (§2). It is loaded automatically by
-> every piece of deploy/ops tooling — the CDK entrypoint (`server/infra/app.ts`),
+> stack exists (§2). Every piece of deploy/ops tooling loads it — the CDK
+> entrypoint (`server/infra/app.ts`),
 > the web deploy (`web/internals/deployToS3.mjs`), and the two shared script
 > modules `server/scripts/lib/awsCli.mjs` (commission / decommission /
 > maintenance) and `server/scripts/cognito/cognitoCommon.mjs` (the Cognito
@@ -44,9 +42,9 @@ differ by resource accordingly.
 > already-exported variable still wins, so `AWS_PROFILE=… npm run deploy` keeps
 > working, and `--profile` still overrides per run. A `AWS_ACCOUNT_ID` that
 > disagrees with the account the credentials resolve to fails the CDK synth
-> (wrong-profile guard). The file is operator- and
-> account-specific and is deliberately never committed. Real secrets are not in
-> it — they live in SSM SecureString parameters (§0.2) and are fetched at runtime.
+> (wrong-profile guard). The file is operator- and account-specific and never
+> committed. Secrets are not in it — they live in SSM SecureString parameters
+> (§0.2), fetched at runtime.
 
 > **Ship server then web, together.** Auth/protocol changes ship as a set —
 > deploying one side alone locks operators out.
@@ -77,8 +75,7 @@ runs through the Node scripts in [`server/scripts/cognito/`](../../server/script
   [`.env.deploy.example`](../../.env.deploy.example)); the CDK stack, the web
   build and the Cognito scripts all read them from there rather than each
   carrying their own copy (ADR 0048).
-- **Harden the app client to least privilege** — ✅ **done 2026-07-07**
-  (`hardenAppClient.mjs --apply`, `verifyAppClient.mjs` clean). The SPA only reads `email` and
+- **Harden the app client to least privilege.** The SPA only reads `email` and
   requests `openid email`, so it needs no `aws.cognito.signin.user.admin` scope
   (the actual write-lock). Audit with `node scripts/cognito/verifyAppClient.mjs`
   and apply the desired config with `hardenAppClient.mjs [--apply]` (dry-run by
@@ -152,8 +149,8 @@ npm --prefix server run synth                   # cdk synth — catches stack er
 AWS_PROFILE=… npm --prefix server run diff       # cdk diff vs the live stack
 ```
 
-CDK has no local emulator and stack errors only surface at synth/deploy time, so
-`synth` before every deploy is worth it.
+CDK has no local emulator, so stack errors surface only at synth/deploy time —
+synth before every deploy.
 
 ---
 
@@ -169,8 +166,8 @@ AWS_PROFILE=… npm run deploy            # cdk deploy
 node scripts/iam/syncLambdaPolicies.mjs --apply --profile …
 ```
 
-The stack's outputs are what the web deploy reads, so nothing here has to be
-copied anywhere by hand (ADR 0048):
+The web deploy reads the stack's outputs, so nothing here is copied by hand
+(ADR 0048):
 
 - `HttpApiUrl` — the competition-data HTTP API base URL
 - `WebsocketUrl` — the relay WS endpoint
@@ -178,16 +175,16 @@ copied anywhere by hand (ADR 0048):
 - `PhotoUploadOrigin` — the photo bucket's upload origin (the web CSP's
   `connect-src` entry for presigned POSTs, ADR 0054)
 
-Replacing an API changes these values; step 3 picks the new ones up on its next
-run. There is no source edit to forget.
+Replacing an API changes these values; step 3 picks up the new ones on its next
+run.
 
 **Narrow the photo-upload CORS origin** once the web stack exists: set
 `WEB_ORIGIN` in `.env.deploy` to its `WebUrl` output (the exact origin,
 `https://<id>.cloudfront.net`, no trailing slash) and redeploy the server. Until
 then the photos bucket accepts presigned POSTs from any origin (the signed
-policy stays the real gate) and every synth warns. It is the one value copied by
-hand: the backend reading the `eu-central-1` web stack's output would be the
-cross-region reference ADR 0054 rejects. A malformed value fails the synth.
+policy stays the real gate) and every synth warns. This is the one value copied
+by hand: reading the `eu-central-1` web stack's output from the backend would be
+the cross-region reference ADR 0054 rejects. A malformed value fails the synth.
 
 For fast code-only iteration on a **dev** stack (never prod):
 `AWS_PROFILE=… npm run watch` (`cdk watch --hotswap`).
@@ -198,10 +195,9 @@ For fast code-only iteration on a **dev** stack (never prod):
 
 The bundle carries no endpoints of its own — `vite build` refuses to produce
 one unless all six `VITE_APP_*` values and the two `WEB_CSP_*` inputs of the
-build-time CSP are supplied, and the deploy resolves them for you (ADR 0048,
-ADR 0054). Run step 2 first: the URLs baked into the bundle come
-from the backend stack's outputs, so a web deploy against a stale backend is
-not possible.
+build-time CSP are supplied, and the deploy resolves them (ADR 0048, ADR 0054).
+Run step 2 first: the URLs baked into the bundle come from the backend stack's
+outputs.
 
 ```bash
 cd web
@@ -211,17 +207,16 @@ AWS_PROFILE=… npm run deploy
 `npm run deploy` = `internals/deployToS3.mjs`, which **resolves first, then
 builds**:
 
-1. Reads `.env.deploy` and the live stack per role from the decommission ledger
-   — so the two regions (`eu-central-2` backend, `eu-central-1` web) are not
-   restated here either.
+1. Reads `.env.deploy` and the live stack (and its region) per role from the
+   decommission ledger.
 2. `describe-stacks` on each: `WebsocketUrl`, `HttpApiUrl`, `PhotoCdnDomain` +
    `PhotoUploadOrigin` from the backend, `WebBucketName` + `WebDistributionId`
    from the web stack. A missing output
    names the stack, the region and what it _does_ publish.
 3. Confirms the resolved bucket is owned by `AWS_ACCOUNT_ID`
-   (`s3api head-bucket --expected-bucket-owner`) — before the build, not just
-   before the upload. The sync runs with `--delete`, so "this bucket name exists
-   and my credentials can reach it" is not good enough.
+   (`s3api head-bucket --expected-bucket-owner`), before the build. The sync
+   runs with `--delete`, so a bucket the credentials merely can reach is not
+   enough.
 4. Runs `npm run build` with the resolved `VITE_APP_*` + `WEB_CSP_*` env; the
    build writes the enforcing CSP `<meta>` into `index.html` (ADR 0054).
 5. Syncs `dist/` to the resolved bucket with `--delete` and a 1-day cache,
@@ -231,7 +226,7 @@ Any unresolved value aborts before the build, listing each one with where it was
 supposed to come from (a stack output, or a key in `.env.deploy`).
 
 > **Never** build web with `VITE_APP_LOCAL_DEV=true` — it ships a fake auth
-> token. The build refuses this flag, but don't set it.
+> token. The build refuses the flag.
 
 ---
 
@@ -246,9 +241,7 @@ one competition and confirm prod control/preview URLs carry that competition's
 
 ## 5. Post-deploy smoke tests
 
-Run these after any deploy that touches auth, the protocol, or the timers. The
-first go-live pass is closed — the app then ran the 2026 championships live
-(STATUS §1) — so this is the **re-deploy** checklist, not a one-time gate:
+Run these after any deploy that touches auth, the protocol, or the timers:
 
 - **HTTP** — hit every route group (competitions / athletes / times / scores /
   matches / rankings / photo-uploads / read-tokens); confirm a signed-photo read.
@@ -268,7 +261,7 @@ first go-live pass is closed — the app then ran the 2026 championships live
 - **Web security headers (§6.6)** — the web distribution sends
   `X-Frame-Options: DENY` and `frame-ancestors 'none'`. Browser sources (OBS, vMix)
   load `/stream/*` top-level, so they are unaffected; only a page that _iframes_ the
-  app breaks, and nothing should. Confirm the headers, then that one overlay still
+  app breaks. Confirm the headers, then that one overlay still
   renders in a browser source and that Hosted-UI sign-in completes:
   ```bash
   curl -sI "<WebUrl output>/stream/rankings/final/female" | grep -iE     'x-frame-options|content-security-policy|strict-transport|x-content-type|referrer-policy'
@@ -300,18 +293,15 @@ first go-live pass is closed — the app then ran the 2026 championships live
 
 ## 6. Cost & abuse guardrails (ADR 0031)
 
-The controls: a us-east-1 billing stack (✅ deployed 2026-07-07), API-Gateway
-throttling (✅ deployed 2026-07-07, rides the `eu-central-2` backend deploy in §2),
-Lambda reserved-concurrency (✅ deployed 2026-07-21, §6.2), a default-OFF
-CloudFront WAF on the web distribution (§6.3; the APIs have none), and the
-operational alarms in the backend stack (§6.5).
-Sizes + rationale live in `server/infra/{billing-stack,waf,slackline-stack}.ts` and
-ADR 0031. The one open item is the post-deploy burst smoke (§6.2 / HUMAN_TASKS §"Live-AWS / operational"
-`guardrail-deploy-smoke`).
+The controls: a us-east-1 billing stack (§6.1), API-Gateway throttling and
+Lambda reserved concurrency (both ride the `eu-central-2` backend deploy, §6.2),
+a default-OFF CloudFront WAF on the web distribution (§6.3; the APIs have none),
+and the operational alarms in the backend stack (§6.5). Sizes + rationale:
+`server/infra/{billing-stack,waf,slackline-stack}.ts` and ADR 0031. Open: the
+post-deploy burst smoke (§6.2; `guardrail-deploy-smoke` in
+`@work/human-tasks.md`).
 
-### 6.1 Billing stack (us-east-1) — `billing-stack-deploy`
-
-✅ **Done 2026-07-07** — stack live, SNS subscription confirmed. Steps kept for the record / re-deploys.
+### 6.1 Billing stack (us-east-1)
 
 ```bash
 cd server
@@ -329,21 +319,21 @@ from Budgets directly and need no confirmation.
 
 > The `EstimatedCharges` metric only publishes once **Receive Billing Alerts** is
 > enabled (Billing console → preferences). If it was off, the alarm sits in
-> `INSUFFICIENT_DATA` until the next ~6h billing publish — expected, not a failure.
+> `INSUFFICIENT_DATA` until the next ~6h billing publish.
 
 ### 6.2 Throttling + reserved concurrency — carried by the §2 backend deploy
 
 Both ride `npm run deploy` in `server/` (§2) — no separate command.
 
-✅ **Throttling** — HTTP-stage default **20 rps / 40 burst**; WS-stage `$connect`/`$default`
-**2000 rps / 2000 burst**. The WS bucket also meters the outbound `PostToConnection` fan-out (every relayed message spends fan-out-N posts through it), so it was raised from
-the initial inbound-only sizing (10/20) to just under the 2500 rps account cap on
-2026-07-23 (ADR 0031 §2).
+**Throttling** — HTTP-stage default **20 rps / 40 burst**; WS-stage `$connect`/`$default`
+**2000 rps / 2000 burst**. The WS bucket also meters the outbound `PostToConnection`
+fan-out (every relayed message spends fan-out-N posts through it), so it sits just
+under the 2500 rps account cap (ADR 0031 §2).
 
-**Per-route HTTP throttles (security review M1)** — every HTTP route carries its own
-rate / burst bucket (`RouteSettings` on the stage, `HTTP_ROUTE_THROTTLE` in
-`server/infra/slackline-stack.ts`), so a flood on one route no longer 429s the others;
-the stage default above now meters only requests that match no route:
+**Per-route HTTP throttles** — every HTTP route carries its own rate / burst bucket
+(`RouteSettings` on the stage, `HTTP_ROUTE_THROTTLE` in
+`server/infra/slackline-stack.ts`), so a flood on one route does not 429 the others;
+the stage default above meters only requests that match no route:
 
 | Class  | rps / burst | Routes                                                                                                                          |
 | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -355,13 +345,13 @@ the stage default above now meters only requests that match no route:
 `roster` sits above `admin` because `seedRemote.mjs` enters a whole roster back-to-back
 (photo presign + athlete `POST` per athlete); the seed client backs off on `429`. The
 sizes are first estimates: **re-size them from the HWC 2026 `HttpApi` 429 counts**
-(CloudWatch `AWS/ApiGateway` `4xx`). The first deploy adds `RouteSettings` + a stage→route
-`DependsOn` to the existing stage (an in-place update, no replacement).
+(CloudWatch `AWS/ApiGateway` `4xx`). Adding `RouteSettings` + a stage→route `DependsOn`
+to an existing stage is an in-place update, no replacement.
 
-✅ **Reserved-concurrency caps deployed 2026-07-21** — authorizers 50, the five entity
-writers 25, the relay `messageHandler` 100 (its own larger fan-out cap, ADR 0031 §3). The
-first attempt (2026-07-07) was rejected at the new-account concurrency cap of 10; the caps
-landed once a Service Quotas increase raised the pool to the standard 1000.
+**Reserved-concurrency caps** — authorizers 50, the five entity writers 25, the relay
+`messageHandler` 100 (its own larger fan-out cap, ADR 0031 §3). A new account's Lambda
+concurrency cap of 10 rejects them; they need the standard pool of 1000 (a Service
+Quotas increase).
 
 **Verify (`guardrail-deploy-smoke`) — needs the live eu-central-2 stack:**
 
@@ -378,11 +368,10 @@ landed once a Service Quotas increase raised the pool to the standard 1000.
    ```
    (`oha -q` is overall QPS, not per-worker; `hey -z 20s -q 100 -c 20 -H …` is an
    equivalent fallback.)
-3. **WS reconnect wave.** The WS default-route throttle is now 2000/2000 (≈ the account
-   cap), so a hand-run burst won't trip it. This step instead confirms a normal reconnect
+3. **WS reconnect wave.** The WS default-route throttle is 2000/2000 (≈ the account
+   cap), so a hand-run burst won't trip it. This step confirms a normal reconnect
    wave (dozens of near-simultaneous `$connect`s) is _accepted_ and the fan-out is not
-   429-dropped — watch `failed=`/`retried=` in the messageHandler logs stay ~0, i.e. the
-   resize + fan-out retry did their job:
+   429-dropped — `failed=`/`retried=` in the messageHandler logs stay ~0:
    ```bash
    for i in $(seq 1 30); do websocat -1 \
      "<WebsocketUrl output>?Authorization=<IdToken>&sessionId=<compId>" \
@@ -393,8 +382,8 @@ landed once a Service Quotas increase raised the pool to the standard 1000.
 
 There is **no WAF in front of the APIs.** A regional WAF ACL attaches to API
 Gateway REST APIs only, not to HTTP or WebSocket APIs, so the backend carries none.
-API-level WAF arrives with the CloudFront edge layer in front of the HTTP API
-(blocked on a custom API domain; a future ADR). Until then, in order of reach:
+An API-level WAF needs a CloudFront edge layer in front of the HTTP API, which
+needs a custom API domain (not built). In order of reach:
 
 1. **Leaked overlay link → revoke.** `/admin/overlays` → revoke (`POST
 /competitions/{compId}/revoke-read-tokens`) bumps the competition's
@@ -466,7 +455,7 @@ either:
 
 ---
 
-### 6.5 Operational alarms (security review L10)
+### 6.5 Operational alarms
 
 Rides the §2 backend deploy. Five CloudWatch alarms in `eu-central-2` notify the SNS
 topic `slackline-timer-v1-ops-<stage>`, subscribed by the same `BILLING_ALERT_EMAIL`
@@ -497,7 +486,7 @@ Detection is not in CDK: AWS creates a default services monitor on most accounts
 allows one per account, so a stack-owned monitor would collide — subscribe the email
 to the existing monitor in the Billing console instead, if wanted.
 
-### 6.6 Web security headers (security review M6, slice 1)
+### 6.6 Web security headers
 
 Rides the web-stack deploy (`npx cdk deploy slackline-timer-v1-web` from `server/`).
 A custom `ResponseHeadersPolicy` on the web distribution (`server/infra/web-stack.ts`)
@@ -516,17 +505,16 @@ adds to every response, the SPA's 403/404 → `index.html` rewrites included:
   `media-src 'self' data:`, `worker-src 'none'`). It blocks nothing and has no report
   endpoint — violations show in the browser console only.
 
-The first deploy creates the policy and updates the distribution in place (no
-replacement; edge propagation takes minutes). After it, run the §5 header check and
-open the console on a control page, an overlay and `/admin/athletes` (photo preview):
-any `Report-Only` violation listed there is input for slice 2, the build-time
-enforcing CSP with exact origins (ADR 0054, smoke in §5).
+A policy change updates the distribution in place (no replacement; edge propagation
+takes minutes). After it, run the §5 header check and open the console on a control
+page, an overlay and `/admin/athletes` (photo preview): a `Report-Only` violation
+listed there is an origin to check against the enforcing build-time CSP (ADR 0054,
+smoke in §5).
 
-## 7. Ported Node scripts — live-AWS verification (`scripts-nodejs-live-aws-verification`)
+## 7. Ops scripts — live-AWS verification
 
-The six shell/PowerShell scripts were ported to Node ESM (commit `7946aa2`) and owe
-a one-time live-AWS run (gates + faithful-translation are covered; live behaviour
-isn't). With `AWS_PROFILE` exported:
+The six Node ESM deploy/ops scripts pass the gates but have not been run against
+live AWS. Run them once, with `AWS_PROFILE` exported:
 
 ```bash
 cd web && AWS_PROFILE=… npm run deploy          # dist sync, index.html no-cache, /* invalidation
@@ -539,7 +527,7 @@ AWS_PROFILE=… node scripts/maintenance/gcBootstrapAssets.mjs --delete
 
 **Verify:** each `--what-if`/dry-run prints its plan without mutating; the web
 deploy's `create-invalidation --paths /*` reaches AWS **literally, un-mangled**
-(the `execFileSync` argv-passing replaced the old `MSYS_NO_PATHCONV` workaround).
+(the scripts pass argv via `execFileSync`, so no `MSYS_NO_PATHCONV` is needed).
 
 ---
 
@@ -555,22 +543,21 @@ deploy's `create-invalidation --paths /*` reaches AWS **literally, un-mangled**
   `aws sts get-caller-identity --profile <your-profile>` succeeds — the plain CLI
   refreshes the SSO role cred, CDK's embedded SDK does not). Materialize
   concrete env creds, then run CDK **without** `--profile` (a profile flag
-  overrides env creds and re-triggers the failing role-assume). The proven
-  PowerShell one-liner (worked 2026-07-15):
+  overrides env creds and re-triggers the failing role-assume). PowerShell:
 
   ```powershell
   aws configure export-credentials --profile <your-profile> --format powershell | Out-String | Invoke-Expression; npx cdk deploy slackline-timer-v1 --require-approval never
   ```
 
   (bash equivalent: `eval "$(aws configure export-credentials --profile <your-profile> --format env)"`;
-  `--format json` is **not** a valid choice on this box's CLI 2.34.45 — use
+  `--format json` is **not** a valid choice on AWS CLI 2.34.45 — use
   `powershell`/`env`/`process`.)
 
 - **Wrong-account fallback.** If CDK prints role ARNs in account
   `<another-account>` (`cdk-hnb659fds-…-<another-account>-…`) it fell back to the
   `default` profile (IAM user `dev-account`) because `AWS_PROFILE` wasn't in
   effect — the stacks live in the ISA account (`<your-profile>`). The env-creds
-  one-liner above avoids this too, since the exported creds are unambiguous.
+  one-liner above avoids this too.
 - **git-bash leading-slash mangling.** MSYS rewrites a leading `/` in a CLI arg
   into a Windows path (bit the CloudFront `--paths /*` and SSM `--name /slackline-timer-v1/…`).
   The ported `.mjs` scripts pass argv via `execFileSync` so their own calls are
@@ -583,31 +570,28 @@ deploy's `create-invalidation --paths /*` reaches AWS **literally, un-mangled**
   the first frames after it hit cold starts (300–600 ms) on the relay and the
   authorizers; a stop landing then is late on every display.
 - **RETAIN + deletionProtection orphans.** Both DynamoDB tables and the photos
-  bucket are `RemovalPolicy.RETAIN` + deletion-protected; `cdk destroy` leaves them
-  behind by design (the decommission ledger `server/scripts/decommission/stacks.json`
-  is the record). Don't expect a clean-slate teardown.
+  bucket are `RemovalPolicy.RETAIN` + deletion-protected, so `cdk destroy` leaves them
+  behind; the decommission ledger `server/scripts/decommission/stacks.json` records
+  them. A teardown is never clean-slate.
 
 ---
 
 ## 9. Go-live order (dependency-correct)
 
 1. **Pre-flight** (§1) — gates + `synth` + `diff`.
-2. **Deploy backend** `slackline-timer-v1` / eu-central-2 (§2) — ✅ **re-deployed 2026-07-07**
-   carrying the photos-bucket presigned-POST CORS **and** the throttling guardrails (§6.2);
-   the reserved-concurrency caps were deferred (account concurrency limit 10 — §6.2).
+2. **Deploy backend** `slackline-timer-v1` / eu-central-2 (§2) — carries the
+   photos-bucket presigned-POST CORS, the throttles and the reserved-concurrency
+   caps (§6.2).
 3. **Deploy web** `slackline-timer-v1-web` / eu-central-1 (§3), then set
    `WEB_ORIGIN` to its `WebUrl` and redeploy the backend (§2). A `cdk watch` dev stack
    takes `-c webOrigin=http://localhost:5173` per deploy (`WEB_ORIGIN` is one origin).
-4. **Cognito harden** (§0.1 `hardenAppClient.mjs --apply`) — ✅ **done 2026-07-07**
-   (`verifyAppClient.mjs` clean).
-5. **Bootstrap us-east-1 + deploy billing** (§6.1) — ✅ **done 2026-07-07** (stack live,
-   SNS subscription confirmed).
-6. **Seed a competition + real operator URLs** (§4) — ✅ **done**; the 2026
-   championships ran on a seeded comp whose `compId` was the relay `sessionId`.
-7. **Smoke tests** (§5) — ✅ **closed by the live event**
-   (STATUS §1). §5 is now the re-deploy checklist.
-8. **Guardrail burst smoke + WAF enable rehearsal** (§6.2, §6.3) — ⬜ **still
-   open** (`guardrail-deploy-smoke`, HUMAN_TASKS §"Live-AWS / operational"); the WS half was answered in
-   production by the HWC 2026 reconnect storm.
-9. **Ported-scripts live verification** (§7) — opportunistically alongside a real
-   web deploy / any commission or decommission run.
+4. **Cognito harden** (§0.1 `hardenAppClient.mjs --apply`, then `verifyAppClient.mjs`).
+5. **Bootstrap us-east-1 + deploy billing** (§6.1), confirm the SNS subscription.
+6. **Seed a competition + real operator URLs** (§4) — the competition's `compId` is
+   the relay `sessionId`.
+7. **Smoke tests** (§5).
+8. **Guardrail burst smoke + WAF enable rehearsal** (§6.2, §6.3) — open
+   (`guardrail-deploy-smoke`); the WS reconnect half is already evidenced by the
+   HWC 2026 reconnect storm in production.
+9. **Ported-scripts live verification** (§7) — alongside a real web deploy or any
+   commission or decommission run.

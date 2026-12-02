@@ -6,15 +6,10 @@ last-updated: 2026-07-24
 
 How the app's `/stream/*` overlay pages (and the projector/preview timer pages)
 are taken into a live production, and the one knob that adapts them to any
-pipeline: the `?bg=` background mode. Visual/design rules live in
-[`design-system/design-system.md`](./design-system/design-system.md) §7; this doc
-is the **integration spec** (what the producer plugs in, and why).
-
-> **Producer-facing view.** The runnable "paste this into OBS" steps live in the
-> published manual, [`user/broadcast-overlays.md`](../user/broadcast-overlays.md).
-> This file is the **engineering** spec behind them: why transparent is the
-> default, why magenta is the key colour, and the measured numbers the `h2r`
-> adaptation is built on.
+pipeline: the `?bg=` background mode. Visual/design rules:
+[`design-system/design-system.md`](./design-system/design-system.md) §7. The
+producer's "paste this into OBS" steps:
+[`user/broadcast-overlays.md`](../user/broadcast-overlays.md).
 
 ## TL;DR
 
@@ -46,8 +41,6 @@ operator model:
   live set without page travel through secondary options.
 - **Narrow-screen behavior:** mobile/small-tablet usage is copy/revoke-oriented;
   full scene-building workflows remain desktop-first.
-
-These are UX constraints on page structure and wording, not protocol changes.
 
 ## The `?bg=` query parameter (the mode switch)
 
@@ -97,7 +90,7 @@ pixels. `?sideMargin=40` moves the band 40 device px at any capture size. The
 ## The colour-adaptation mode (`?bg=h2r`) {#h2r}
 
 Some chains flatten the transparent overlay onto a chroma ground **upstream**
-of the keyer instead of carrying alpha end-to-end — the motivating rig runs an
+of the keyer instead of carrying alpha end-to-end — the target rig runs an
 H2R Graphics output chain whose ground is H2R's pink **`#EC008C`**, with our
 transparent overlay composited into the same frame and the switcher's chroma
 key set to that pink.
@@ -105,8 +98,8 @@ key set to that pink.
 Hue-wise the palette is safe against `#EC008C` (hue ≈ 324°): the running teal
 `#13A89E` (≈ 176°) is on the opposite side of the wheel, and even the closest
 family — the stop/DNF orange-reds (≈ 10–15°) — sits ≥ 45° of hue away with no
-magenta component. But the keyer is not the whole chain: **measured on that rig
-(2026-07-24), the running teal aired as `#48BBB2`** — per channel a uniform
+magenta component. But the keyer is not the whole chain: **measured on that rig,
+the running teal aired as `#48BBB2`** — per channel a uniform
 ~21.6 % **white lift** with the hue intact, i.e. white contamination from
 compositing/scaling, not a keyer hue shift.
 
@@ -123,8 +116,7 @@ saturated targets are only approachable:
 If the chain's lift is fixed, delete those overrides; the numbers live at the
 block in `tokens.css`.
 
-Known limitation (accepted while the colour adaptation is under test): the
-mode keeps the **translucent** surfaces as alpha — the chroma-ground plate
+Known limitation: the mode keeps the **translucent** surfaces as alpha — the chroma-ground plate
 flatten does not apply, since the ground is transparent here — so the 30–48 %
 white plates and the blurred protection halos blend with the pink ground during
 the upstream flatten and can fringe or tint through the keyer.
@@ -162,17 +154,13 @@ Tools like [H2R Graphics](https://h2r.graphics) are **separate graphics
 controllers** a producer may run alongside OBS for lower-thirds/tickers. They
 render their **own** graphics and **cannot host our overlay pages** (no
 arbitrary-URL ingest), so our overlays always go straight into OBS/vMix — never
-"through" such a tool. The question we answered: whether to expose our live data
-_to_ them, so a producer who has standardised on H2R for lower-thirds can draw
-the athlete card themselves from our feed. Below is that assessment — findings +
-recommendation — and the **`/stream/bridge`** page that shipped from it ("As
-built" at the end of this section).
+"through" such a tool. Instead, the **`/stream/bridge`** page pushes our live
+data _to_ H2R, so a producer who has standardised on H2R for lower-thirds can
+draw the athlete card from our feed.
 
 ### The load-bearing constraint: H2R is push-only
 
-The first thing to verify (evidence-not-defaults) is how H2R actually ingests
-external data — it changes the whole shape of the problem. H2R's local API on
-`http://127.0.0.1:4001`:
+H2R's local API on `http://127.0.0.1:4001`:
 
 - `POST /updateVariableText/<id>` sets one of its **text variable** slots.
 - `POST /data/<id>` feeds the **HTTP-listener data source** — an array of
@@ -182,34 +170,32 @@ external data — it changes the whole shape of the problem. H2R's local API on
   and OSC drive the same control surface from a control desk.
 
 **H2R does not poll a remote REST URL.** Every documented path is _data pushed
-into H2R_, not H2R pulling from us. So the question "which read API do we
-expose?" is the wrong frame — exposing a perfect REST snapshot still leaves
-nobody to call it. The real question is: **what gets our live data into H2R's
-`:4001`?** Three answers, none of which is a new server endpoint:
+into H2R_, so a REST snapshot from us would have no caller. What matters is
+**what pushes our live data into H2R's `:4001`** — three options, none a new
+server endpoint:
 
-| Who pushes into H2R                                                            | What it costs us                     | When it fits                                           |
-| ------------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------ |
-| **Operator types it** (H2R text variables, by hand)                            | nothing                              | one-off lower-thirds; no live sync — out of scope here |
-| **A thin bridge we ship** subscribes to our existing signals and POSTs `:4001` | a small client, **no server change** | the live, hands-free case — **recommended**            |
-| **Companion** wired to both our data and H2R                                   | nothing from us (producer-built)     | producer already lives in Companion                    |
+| Who pushes into H2R                                                            | What it costs us                     | When it fits                                             |
+| ------------------------------------------------------------------------------ | ------------------------------------ | -------------------------------------------------------- |
+| **Operator types it** (H2R text variables, by hand)                            | nothing                              | one-off lower-thirds; no live sync — out of scope here   |
+| **A thin bridge we ship** subscribes to our existing signals and POSTs `:4001` | a small client, **no server change** | the live, hands-free case — **built** (`/stream/bridge`) |
+| **Companion** wired to both our data and H2R                                   | nothing from us (producer-built)     | producer already lives in Companion                      |
 
 ### Why a bridge, and why no new read API
 
 The data H2R wants is the **currently-selected athlete(s)** resolved to
-display-ready fields — name, country, signed `photoUrl`, rank/result. Crucially,
-that data already exists in two places we ship, and **the bridge is what joins
-them** — exactly the join the `/stream/*` overlays already do client-side:
+display-ready fields — name, country, signed `photoUrl`, rank/result. That data
+exists in two places, and **the bridge joins them** — the same join the
+`/stream/*` overlays do client-side:
 
 1. **Who is live** is the control board's `updateSelection` → `LiveSelection`
    (round, gender, `matchId`, `athlete1Id`, `athlete2Id`) — **relay-only, never
-   persisted** (ADR 0014). It is on the **WebSocket**, reachable today with a
+   persisted** (ADR 0014). It is on the **WebSocket**, reachable with a
    comp-scoped **read token** on `$connect` (the same credential `/stream/*`
    uses; read-only connections can't inject, ADR 0003).
 2. **Display fields** (name/country/`firstName`+`lastName`, rank, signed
    `photoUrl` expiring with the event) come from the **HTTP API** — the
-   `rankings` Lambda is the exact precedent: it already maps each athlete through
-   `attachPhotoUrl` (ADR 0005) and returns rank+result. Athletes/times/matches
-   reads take the same read token.
+   `rankings` Lambda maps each athlete through `attachPhotoUrl` (ADR 0005) and
+   returns rank+result. Athletes/times/matches reads take the same read token.
 
 So a bridge that (a) opens one read-token WS to follow `updateSelection`, (b) on
 each change GETs the two athletes (or the round's rankings, which carries
@@ -221,37 +207,39 @@ at H2R instead of at our own React card.
 
 A **new "resolved live selection" REST endpoint** (one GET that does the
 WS-selection→athlete→photoUrl join server-side and returns H2R-ready JSON) is
-the tempting alternative. Reject it for now: the selection is deliberately
-relay-only and ephemeral (ADR 0014 — no `Match.updatedAt`, no server state), so
-a server endpoint would have to _reconstruct_ "who is live" from persisted data,
-which is precisely the brittle position 0014 removed. It also can't be pulled by
-H2R anyway (push-only). If a future, non-H2R consumer genuinely needs a pull
-feed, a thin **read-token GET that projects rankings/match into a flat shape**
-is the cheapest server addition — but that is a separate item, not this one.
+rejected: the selection is relay-only and ephemeral (ADR 0014 — no
+`Match.updatedAt`, no server state), so a server endpoint would have to
+_reconstruct_ "who is live" from persisted data, the brittle coupling 0014
+avoids. H2R could not pull it anyway (push-only). If a non-H2R consumer needs a
+pull feed, a thin **read-token GET that projects rankings/match into a flat
+shape** is the cheapest server addition.
 
 ### As built — `/stream/bridge`
 
-Shipped as the headless **`/stream/bridge?compId=&token=&h2r=`** page (the form
-chosen over a CLI: it reuses `useWS` + the read hooks + the Cognito-skip-for-
-`/stream`-with-token path verbatim, so there is no second auth/data stack to
-maintain). It is **not** an OBS source — it is a tab the operator keeps open on
-the machine running H2R; it paints a small visible status panel (not the
-overlays' fail-safe blank) so the operator can confirm it is connected. It reuses
-the comp-scoped read token verbatim (no new auth), follows `updateSelection`, and
-adds no persisted data and no protocol change. The `?h2r=` target must be on
-the bridge's own machine (owner decision 2026-10-06): `resolveH2rTarget` accepts
-only a bare `http:` origin on `127.0.0.1` or `localhost` (any port; no
+The bridge is the headless **`/stream/bridge?compId=&token=&h2r=`** page — a
+page rather than a CLI because it reuses `useWS`, the read hooks and the
+Cognito-skip-for-`/stream`-with-token path verbatim, so there is no second
+auth/data stack to maintain. It is **not** an OBS source: it is a tab the
+operator keeps open on the machine running H2R, and it paints a small visible
+status panel (not the overlays' fail-safe blank) so the operator can confirm it
+is connected. It uses the comp-scoped read token (no new auth), follows
+`updateSelection`, and adds no persisted data and no protocol change.
+
+The `?h2r=` target must be on the bridge's own machine: `resolveH2rTarget`
+accepts only a bare `http:` origin on `127.0.0.1` or `localhost` (any port; no
 credentials, path or query) and shows any other target as an error in the
 bridge panel without sending a request. That is exactly what the build-time
 CSP's `connect-src` admits (`http://127.0.0.1:*` / `http://localhost:*`, ADR
-0054); `h2rClient.test.ts` pins the two against each other. Pushes go through `createH2rPusher`:
-one push in flight, only the newest waiting set follows it (a slow H2R can
-otherwise land a stale athlete last), and each push aborts after 3 s. With H2R
-down the bridge retries at most every 30 s (backing off 1 s, doubling, while
-every POST of a push fails) and resumes at once after the first success.
+0054); `h2rClient.test.ts` pins the two against each other.
+
+Pushes go through `createH2rPusher`: one push in flight, only the newest
+waiting set follows it (a slow H2R can otherwise land a stale athlete last), and
+each push aborts after 3 s. With H2R down the bridge retries at most every 30 s
+(backing off 1 s, doubling, while every POST of a push fails) and resumes at
+once after the first success.
 
 The per-side WS-selection → athlete → result join is `useLiveSideAthlete`,
-factored out of `SvoLiveOverlay` and shared with the bridge.
+shared by `SvoLiveOverlay` and the bridge.
 
 **The fixed field → H2R mapping** (`app/util/h2rBridge.ts`, `H2R_VARIABLE_MAP` —
 retune there to match a producer's H2R project). Both sides are pushed on every
@@ -265,8 +253,8 @@ lingers, which makes single-athlete (SVO) and the VS pair the same code path:
 | `result_n`           | `POST /updateVariableText/result_n`  | best time / judged overall / `DNF`                                                               |
 | `photo_n`            | `POST /data/photo_n`                 | HTTP-listener array, signed `photoUrl` → `authorDetails.profileImageUrl` (empty array clears it) |
 
-A **rankings ticker** push and the **Companion + OSC** no-code path stay
-documented-but-unbuilt: Companion wired to both our data and H2R is the
+A **rankings ticker** push and the **Companion + OSC** no-code path are not
+built: Companion wired to both our data and H2R is the
 producer-built alternative for those already living in Companion (nothing from
 us), and a ticker is a thin addition over the same mapping if a producer asks.
 

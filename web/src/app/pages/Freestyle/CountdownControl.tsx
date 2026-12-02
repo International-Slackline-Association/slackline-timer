@@ -334,7 +334,7 @@ export const CountdownControl = (props: Props) => {
 
           Reset, the one press with no undo, shares the row behind the dashed
           divider — never flush beside Stop (§9 S03); a row of its own costs
-          the card the fold (Iteration 4 F3). DOM order (aux, then Reset) keeps
+          the card the fold (F3). DOM order (aux, then Reset) keeps
           the tab run Start → Stop → aux → Reset. */}
       <Stack
         direction="row"

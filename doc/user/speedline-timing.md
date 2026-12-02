@@ -14,9 +14,8 @@ moment their lane stops.
 
 Launch it from **Speedline** in the top bar. It opens in its own tab.
 
-> **Lines and lanes.** The athletes cross two parallel **lines**. The app calls
-> each one a **lane** — Lane 1 and Lane 2 — because a lane is a stopwatch with an
-> athlete assigned to it. Lane 1 is whichever line you decide it is; keep it the
+> **Lines and lanes.** The athletes cross two parallel **lines**; the app calls
+> them **Lane 1** and **Lane 2**. Decide which line is Lane 1 and keep it the
 > same all day so the operators and the broadcast agree.
 
 ## The board
@@ -30,15 +29,13 @@ connection and audio chips — the console lays out in three columns:
 | **Centre — the race**        | **Lane 1**, the start strip, **Lane 2**. Each lane holds its clock, its **Stop**, who is on it, its false-start control, its DNF and the chip that says whether its time was saved. The strip between them holds the start light, **Start**, **Abort start** and, below a dashed line, **Reset** |
 | **Right — what is recorded** | Round and gender — plus the **Match** in the playoff rounds — **Swap**, the best-of-3 score, the false-start advice and **Void run**                                                                                                                                                             |
 
-On a narrow screen the three columns stack in that order — setup, then the race,
-then what is recorded — so the clocks and their stop buttons still come first.
-Setup collapses to a **single strip** inside the status header, under the
-round and gender and beside the connection and audio chips: the **Preview**
-switch and its link, whether a handset is connected, the line saying what the
-last press did, and **Open handset map** — the same controls, on one line, so
-the clocks and the stop buttons stay on screen without scrolling. A long
-controller name or press line is cut short with "…" rather than wrapped; hover
-it to read the whole line.
+On a narrow screen setup collapses to a **single strip** inside the status
+header, under the round and gender and beside the connection and audio chips:
+the **Preview** switch and its link, whether a handset is connected, the line
+saying what the last press did, and **Open handset map**. The race and then
+what is recorded stack below it, so the clocks and the stop buttons stay on
+screen without scrolling. A long controller name or press line is cut short
+with "…"; hover it to read the whole line.
 
 ## Before the first run
 
@@ -51,17 +48,17 @@ it to read the whole line.
 3. **Click the page once if it says AUDIO LOCKED.** A browser opened straight
    from the login screen blocks sound until it is clicked, and the start beeps
    are the athletes' signal; until then the line under the chips reads _click
-   anywhere to unlock audio_. The chip then reads _Audio armed_. The first chip in
-   that row reads _Connecting…_ while the page reaches the relay, then
-   _Connected_ — or _Reconnecting…_ / _Connection lost_ once a link it had goes
-   down, and _Not connected_ if it never arrives. The clocks keep running
-   through all of it; only the audience screens stop receiving — the line under
-   the chips says so on every reading but _Connecting…_, and stays there, empty,
-   the rest of the time so the row never shifts. The **peer** chip says whether
-   a second operator's panel is on this board: **peer: awaiting** just after
-   you open it, then **peer: answered** or **peer: none** — see
-   [Two panels on one board](#two-panels-on-one-board).
+   anywhere to unlock audio_. The chip then reads _Audio armed_.
 4. **Pick the round and gender** in the right-hand column.
+
+The first status chip reads _Connecting…_ while the page connects, then
+_Connected_ — or _Reconnecting…_ / _Connection lost_ once a link it had goes
+down, and _Not connected_ if it never connects. The clocks keep running through
+all of it; only the audience screens stop receiving, and the line under the
+chips says so on every reading but _Connecting…_. The **peer** chip says
+whether a second operator's panel is on this board: **peer: awaiting** just
+after you open it, then **peer: answered** or **peer: none** — see
+[Two panels on one board](#two-panels-on-one-board).
 
 ## Timing a run
 
@@ -106,19 +103,16 @@ A false start **after** GO does _not_ stop the run — see below.
 ### A dead button says why
 
 Every race control prints its blocker right under it — **Swap**, **Void run**
-and **Void run & rerun** in the right-hand column included, so you never have to
-guess: _why: locked while the start sequence runs_, _why: locked while a lane
-runs_, _why: GO has fired — flag false starts per lane_ (under **Abort start**
-once the clocks are away), _why: no start sequence to abort_, _why: Lane 2 is
-not running_, _why: Lane 1 is not stopped_. **Void run** stays locked until both
-lanes have stopped or been marked DNF, so a void can never land on a run that is
-still timing. The two worth knowing before the event both mean
-"the lights have finished, press **Reset**": _why: start aborted — Reset to
-re-arm_ after an abort, and _why: sequence finished — Reset to re-arm_ after a
-clean run. Either way the board looks idle but **Start** stays
-dead until you press **Reset**. A lane's **Stop** is never taken away by the
-link — it is your own clock, so it works even while the header says
-_Reconnecting…_.
+and **Void run & rerun** in the right-hand column included: _why: locked while
+the start sequence runs_, _why: locked while a lane runs_, _why: GO has fired —
+flag false starts per lane_ (under **Abort start** once the clocks are away),
+_why: no start sequence to abort_, _why: Lane 2 is not running_, _why: Lane 1 is
+not stopped_. **Void run** stays locked until both lanes have stopped or been
+marked DNF. Two of them mean "the lights have finished, press **Reset**": _why:
+start aborted — Reset to re-arm_ after an abort, and _why: sequence finished —
+Reset to re-arm_ after a clean run. Either way the board looks idle but
+**Start** stays dead until you press **Reset**. A lane's **Stop** keeps working
+even while the header says _Reconnecting…_.
 
 **While the reset question is on screen it owns the board**, buzzers included: a
 stray handset press behind it does nothing at all. Answer it — **Keep timing**
@@ -127,13 +121,12 @@ or **Reset run** — and the buzzers work again.
 ## False starts
 
 Under the competition rules a false start never halts a live run: the run
-finishes, and the outcome is decided afterwards. So the console keeps the two
-things separate.
+finishes, and the outcome is decided afterwards. Flagging one does not stop
+the clocks.
 
 **Flag it** with that lane's yellow buzzer, or with **False start · Lane 1** /
 **False start · Lane 2** in that lane's column. An **FS ×1** chip appears on the
-lane. Tapped it by mistake? Click the chip's ✕
-to clear it.
+lane. Tapped it by mistake? Click the chip's ✕ to clear it.
 
 With a **match selected**, the console then tells you what the rules advise, and
 gives you the one button that carries it out:
@@ -146,33 +139,31 @@ gives you the one button that carries it out:
 | The clean lane won                  | Result stands — nothing to do           | —                    |
 | Run still going                     | The run continues; video review decides | —                    |
 
-The advice is exactly that — advice. The head judge decides; the button is there
-so the decision is one tap, not a manual data fix. If both lanes are flagged
-while the clocks are still running, the advice shows at once but **Void run &
-rerun** stays locked until both lanes have stopped or been marked DNF.
+The head judge decides; the button carries out that decision in one tap. If both
+lanes are flagged while the clocks are still running, the advice shows at once
+but **Void run & rerun** stays locked until both lanes have stopped or been
+marked DNF.
 
 A second false start on the same lane means the attempt fails and **no time is
 recorded** for it.
 
 ## Recording and correcting results
 
-- **Saved / Saving… / Not saved.** The chip under each lane is the truth. A
-  _Not saved_ chip means the result did not reach the server — the timing itself
-  was unaffected. Where the lane column is narrow (a compact laptop screen, in
-  qualification) the chips shorten to their figures so they stay on one row: the
-  time alone, in the chip's colour (green saved, red not saved, outlined while
-  saving), and **2/2** for the attempts badge; point at a chip for its full
-  words. The top of the **Result recording** panel also shows a
-  _Lane n time not saved_ warning for each lane that failed, saying why, with a
-  **Retry** button — in view without scrolling even on a compact laptop screen.
-  It stays until that lane's time goes through, even if the other lane saves
-  in the meantime. Under the lane's DNF button, **Retry save** does the same
-  thing. Either one
-  sends the same time again (a failed DNF retries as a DNF), and neither counts
-  the run a second time. If it still will not go through, **Times page ↗**
-  beside **Retry save** opens the **Times** page in a new tab, filtered to that
-  athlete and round, so you can enter the time there while the console keeps
-  running.
+- **Saved / Saving… / Not saved.** The chip under each lane shows whether the
+  result is stored. A _Not saved_ chip means the result did not reach the server
+  — the timing itself was unaffected. Where the lane column is narrow (a compact
+  laptop screen, in qualification) the chips shorten to their figures so they
+  stay on one row: the time alone, in the chip's colour (green saved, red not
+  saved, outlined while saving), and **2/2** for the attempts badge; point at a
+  chip for its full words. The top of the **Result recording** panel also shows
+  a _Lane n time not saved_ warning for each lane that failed, saying why, with
+  a **Retry** button. It stays until that lane's time goes through, even if the
+  other lane saves in the meantime. Under the lane's DNF button, **Retry save**
+  does the same thing. Either one sends the same time again (a failed DNF
+  retries as a DNF), and neither counts the run a second time. If it still will
+  not go through, **Times page ↗** beside **Retry save** opens the **Times**
+  page in a new tab, filtered to that athlete and round, so you can enter the
+  time there while the console keeps running.
 - **Correct a time on the spot.** Once a lane's time is saved, a
   **Correct time** box appears next to it. Type the hand-timed value as
   `M:SS.hh` and press Enter. Useful when the hand timer and the system clock
@@ -228,7 +219,7 @@ With a match selected, a **Best of 3** score line appears in the right column
 and counts the runs each athlete has won. It also drives the rounds-summary
 graphic on the broadcast. **Reset series** clears the tally if you need to
 start the match over; with runs already won it asks before wiping them (**Keep
-series** leaves the score alone), and at 0–0 it simply applies. The recorded
+series** leaves the score alone), and at 0–0 it clears straight away. The recorded
 times are kept either way.
 
 The match winner is set automatically the moment a lane wins its second run —
@@ -289,7 +280,7 @@ like this:
 | **4** (lane 2)  | Red    | Stop lane 2              |
 | **4**           | Yellow | False start, lane 2      |
 
-Two things to know:
+Before the event:
 
 - **The app must see the controller first.** Browsers only reveal a gamepad
   after a button is pressed. Press any buzzer button once after opening the
@@ -298,11 +289,10 @@ Two things to know:
   calls "1" can vary by machine. The **Handsets** card in the left column — the
   setup strip on a narrow screen — names the last button you pressed and what it
   did; press each one and read the line. **Open handset map** beside it shows
-  the full table; it only
-  opens when you ask for it, and while it is open the buzzers wait, the same way
-  they do behind the reset question.
-- **The colours do not match the screen.** The sheet says so — _red → Start
-  (green on screen)_ — because the handset's big red key is the console's green
+  the full table; while it is open the buzzers wait, the same way they do
+  behind the reset question.
+- **The colours do not match the screen.** The handset map says so — _red →
+  Start (green on screen)_: the handset's big red key is the console's green
   **Start**.
 
 Not seeing the buzzers at all? See
